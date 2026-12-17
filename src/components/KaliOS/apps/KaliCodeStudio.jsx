@@ -219,7 +219,7 @@ const KaliCodeStudio = ({ fsTree, setFsTree, openApp, initialFilePath }) => {
   console.error = function(){ send('error', arguments); origErr.apply(console, arguments); };
   window.onerror = function(msg, src, line){ send('error', [msg + ' (line ' + line + ')']); };
 })();
-<\/script>`;
+</script>`;
 
       let doc = rawHtml.replace(/<link[^>]+href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
         if (href.startsWith('http')) return m;
@@ -233,7 +233,7 @@ const KaliCodeStudio = ({ fsTree, setFsTree, openApp, initialFilePath }) => {
         const jsPath = `${dir}/${src}`;
         const jsNode = getNode(workingFs, jsPath);
         const jsContent = buffers[jsPath] !== undefined ? buffers[jsPath] : jsNode?.content;
-        return jsContent !== undefined ? `<script>${jsContent}<\/script>` : m;
+        return jsContent !== undefined ? `<script>${jsContent}</script>` : m;
       });
       return doc.includes('<head>') ? doc.replace('<head>', `<head>${consoleHook}`) : `${consoleHook}${doc}`;
     },
@@ -435,7 +435,7 @@ const KaliCodeStudio = ({ fsTree, setFsTree, openApp, initialFilePath }) => {
         text: `${activeLangMeta.label} is currently in Edit-Only mode (${activeLangMeta.runtimeDesc}). No execution was faked.`,
       },
     ]);
-  }, [activeLangMeta, activeLanguage, activePath, buffers, currentContent, fsTree, openOrRefreshWebPreview, setFsTree]);
+  }, [activeLangMeta, activeLanguage, activePath, buffers, currentContent, fsTree, javaArgs, javaStdin, openOrRefreshWebPreview, setFsTree]);
 
   const searchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

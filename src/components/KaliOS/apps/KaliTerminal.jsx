@@ -564,6 +564,7 @@ const KaliTerminal = ({ fsTree, setFsTree, terminalFontSize = 13, openApp, initi
           } catch {
             // raw stream text
           }
+          // eslint-disable-next-line no-control-regex
           const cleaned = payloadText.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '');
           updateRemoteTab(rTabId, (t) => ({
             ...t,

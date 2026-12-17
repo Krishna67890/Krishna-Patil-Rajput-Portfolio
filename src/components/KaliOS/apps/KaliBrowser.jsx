@@ -529,7 +529,7 @@ const KaliBrowser = ({
     html = html.replace(/<script[^>]+src=["']([^"']+)["'][^>]*><\/script>/gi, (match, src) => {
       if (src.startsWith('http')) return match;
       const jsNode = getNode(fsTree, `${dir}/${src}`);
-      return jsNode && jsNode.type === 'file' ? `<script>${jsNode.content}<\/script>` : match;
+      return jsNode && jsNode.type === 'file' ? `<script>${jsNode.content}</script>` : match;
     });
     return html;
   };

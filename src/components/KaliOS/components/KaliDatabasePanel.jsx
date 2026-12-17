@@ -45,7 +45,7 @@ export const KaliDatabaseSidebar = ({ onOpenSqlFile, onOpenTableView, onOpenSche
     } finally {
       setLoading(false);
     }
-  }, [activeConn?.remoteBridgeUrl, activeState.connectionId, activeState.database]);
+  }, [activeConn?.id, activeConn?.remoteBridgeUrl, activeState.connectionId, activeState.database]);
 
   useEffect(() => {
     refreshAll();
