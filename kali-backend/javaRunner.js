@@ -14,8 +14,14 @@ const RUN_TIMEOUT_MS = 10000;
 
 function getEffectiveJavaHome() {
   const candidates = [];
-  if (process.env.JAVA_HOME) candidates.push(process.env.JAVA_HOME.trim());
-  if (process.platform === 'win32') {
+  const isWin = process.platform === 'win32';
+  if (process.env.JAVA_HOME) {
+    const jh = process.env.JAVA_HOME.trim();
+    if (isWin || (!jh.includes('\\') && !/^[a-zA-Z]:/.test(jh))) {
+      candidates.push(jh);
+    }
+  }
+  if (isWin) {
     candidates.push('F:\\java 17');
   } else {
     candidates.push(
@@ -24,7 +30,8 @@ function getEffectiveJavaHome() {
       '/usr/lib/jvm/java-11-openjdk-amd64',
       '/usr/lib/jvm/default-java',
       '/opt/java-21',
-      '/opt/java-17'
+      '/opt/java-17',
+      '/usr'
     );
     try {
       const whichJavac = execFileSync('which', ['javac'], { encoding: 'utf8', timeout: 1000 }).trim();
@@ -38,8 +45,20 @@ function getEffectiveJavaHome() {
     } catch {
       // ignore
     }
+    try {
+      const whichJava = execFileSync('which', ['java'], { encoding: 'utf8', timeout: 1000 }).trim();
+      if (whichJava) {
+        const real = fs.realpathSync(whichJava);
+        const dir = path.dirname(path.dirname(real));
+        if (fs.existsSync(path.join(dir, 'bin', 'java'))) {
+          candidates.push(dir);
+        }
+      }
+    } catch {
+      // ignore
+    }
   }
-  const ext = process.platform === 'win32' ? '.exe' : '';
+  const ext = isWin ? '.exe' : '';
   for (const dir of candidates) {
     if (!dir) continue;
     const javacCandidate = path.join(dir, 'bin', `javac${ext}`);
@@ -48,7 +67,7 @@ function getEffectiveJavaHome() {
       return dir;
     }
   }
-  return process.env.JAVA_HOME || '';
+  return '';
 }
 
 function resolveJavaBin(tool) {
