@@ -18,7 +18,26 @@ function getEffectiveJavaHome() {
   if (process.platform === 'win32') {
     candidates.push('F:\\java 17');
   } else {
-    candidates.push('/usr/lib/jvm/java-21-openjdk-amd64', '/opt/java-21');
+    candidates.push(
+      '/usr/lib/jvm/java-21-openjdk-amd64',
+      '/usr/lib/jvm/java-17-openjdk-amd64',
+      '/usr/lib/jvm/java-11-openjdk-amd64',
+      '/usr/lib/jvm/default-java',
+      '/opt/java-21',
+      '/opt/java-17'
+    );
+    try {
+      const whichJavac = execFileSync('which', ['javac'], { encoding: 'utf8', timeout: 1000 }).trim();
+      if (whichJavac) {
+        const real = fs.realpathSync(whichJavac);
+        const dir = path.dirname(path.dirname(real));
+        if (fs.existsSync(path.join(dir, 'bin', 'javac'))) {
+          candidates.push(dir);
+        }
+      }
+    } catch {
+      // ignore
+    }
   }
   const ext = process.platform === 'win32' ? '.exe' : '';
   for (const dir of candidates) {

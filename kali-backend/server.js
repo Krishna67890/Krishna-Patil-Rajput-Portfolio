@@ -56,7 +56,7 @@ try {
 }
 
 const PORT = Number(process.env.PORT || 8080);
-const HOST = process.env.HOST || (process.platform === 'win32' ? '127.0.0.1' : '0.0.0.0');
+const HOST = process.env.HOST || '0.0.0.0';
 const AUTH_USER = process.env.KALI_AUTH_USER || 'krishna';
 const AUTH_PASSWORD = process.env.KALI_AUTH_PASSWORD || 'kali';
 const SIGNING_SECRET =
@@ -753,9 +753,9 @@ wss.on('connection', async (ws, req, authContext) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
+server.listen(PORT, '0.0.0.0', () => {
   const javaHome = getEffectiveJavaHome();
-  auditLog(`Kali Gateway listening on http://${HOST}:${PORT} (platform=${process.platform}, JAVA_HOME=${javaHome || 'PATH'})`);
-  console.log(`Kali Backend Gateway listening on http://${HOST}:${PORT}`);
+  auditLog(`Kali Gateway listening on http://0.0.0.0:${PORT} (platform=${process.platform}, JAVA_HOME=${javaHome || 'PATH'})`);
+  console.log(`Kali Backend Gateway listening on http://0.0.0.0:${PORT}`);
   console.log(`Platform: ${process.platform} | JAVA_HOME: ${javaHome || '(PATH)'}`);
 });
