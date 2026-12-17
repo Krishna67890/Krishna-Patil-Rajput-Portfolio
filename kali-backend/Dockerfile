@@ -2,7 +2,7 @@ FROM kalilinux/kali-rolling
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install XFCE, Firefox ESR, noVNC, Core Linux utilities, Python, Node.js, Git, GCC/G++, PostgreSQL, SQLite, and OpenJDK 21 (providing both java and javac)
+# Install XFCE, Firefox ESR, noVNC, Core Linux utilities, Python, Node.js, Git, GCC/G++, PostgreSQL, SQLite, OpenJDK 21, and netcat
 RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     passwd \
@@ -39,6 +39,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     novnc \
     websockify \
     openjdk-21-jdk \
+    netcat-openbsd \
     && rm -rf /var/lib/apt/lists/*
 
 # Configure JAVA_HOME and add to PATH
@@ -56,16 +57,17 @@ RUN useradd -m -s /bin/bash -G sudo krishna \
     && echo "krishna:kali" | chpasswd \
     && echo "root:kali" | chpasswd
 
-# Ensure PostgreSQL listens on 127.0.0.1:5432 inside the container (never publicly exposed directly)
+# Ensure PostgreSQL listens on 127.0.0.1:5432 inside the container
 RUN service postgresql start && \
     su - postgres -c "psql -c \"CREATE USER krishna WITH SUPERUSER PASSWORD 'kali';\"" && \
     service postgresql stop
 
 # Set up PTY, Java 21, and DB gateway server
 WORKDIR /opt/kali-pty
-COPY package.json server.js javaRunner.js ./
+COPY package.json server.js javaRunner.js startup.sh ./
 RUN npm install --omit=dev
+RUN chmod +x startup.sh
 
 EXPOSE 8080 6080
 
-CMD ["sh", "-c", "service postgresql start && Xvfb :1 -screen 0 1366x768x24 & sleep 1 && DISPLAY=:1 su - krishna -c 'startxfce4 &' && x11vnc -display :1 -nopw -listen 127.0.0.1 -forever -shared & websockify --web=/usr/share/novnc/ 6080 127.0.0.1:5900 & node /opt/kali-pty/server.js"]
+CMD ["/opt/kali-pty/startup.sh"]

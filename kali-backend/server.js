@@ -626,23 +626,50 @@ server.on('upgrade', (req, socket, head) => {
 
   const parsed = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
   if (parsed.pathname === '/websockify' || parsed.pathname.startsWith('/websockify')) {
-    const net = require('net');
-    const targetSocket = net.connect(6080, '127.0.0.1', () => {
-      let reqLine = `${req.method} ${req.url} HTTP/1.1\r\n`;
-      for (let i = 0; i < req.rawHeaders.length; i += 2) {
-        reqLine += `${req.rawHeaders[i]}: ${req.rawHeaders[i+1]}\r\n`;
-      }
-      reqLine += '\r\n';
-      targetSocket.write(reqLine);
-      if (head && head.length > 0) {
-        targetSocket.write(head);
-      }
-      socket.pipe(targetSocket);
-      targetSocket.pipe(socket);
+    auditLog(`WS_PROXY_ATTEMPT path=${req.url} ip=${req.socket.remoteAddress}`);
+    const targetWsUrl = 'ws://127.0.0.1:6080' + req.url;
+    const backendWs = new WebSocket.WebSocket(targetWsUrl);
+
+    backendWs.on('open', () => {
+      auditLog(`WS_PROXY_CONNECTED target=${targetWsUrl}`);
+      const wssUpgrade = new WebSocket.Server({ noServer: true });
+      wssUpgrade.handleUpgrade(req, socket, head, (clientWs) => {
+        clientWs.on('message', (data, isBinary) => {
+          if (backendWs.readyState === WebSocket.WebSocket.OPEN) {
+            backendWs.send(data, { binary: isBinary });
+          }
+        });
+        backendWs.on('message', (data, isBinary) => {
+          if (clientWs.readyState === WebSocket.WebSocket.OPEN) {
+            clientWs.send(data, { binary: isBinary });
+          }
+        });
+        clientWs.on('close', (code, reason) => {
+          try { backendWs.close(code, reason); } catch {}
+        });
+        backendWs.on('close', (code, reason) => {
+          try { clientWs.close(code, reason); } catch {}
+        });
+        clientWs.on('error', (err) => {
+          auditLog(`WS_CLIENT_ERR msg=${err.message}`);
+          try { backendWs.close(); } catch {}
+        });
+        backendWs.on('error', (err) => {
+          auditLog(`WS_BACKEND_ERR target=${targetWsUrl} msg=${err.message}`);
+          try { clientWs.close(); } catch {}
+        });
+      });
     });
-    targetSocket.on('error', () => {
-      socket.destroy();
+
+    backendWs.on('error', (err) => {
+      auditLog(`WS_PROXY_FAIL target=${targetWsUrl} msg=${err.message}`);
+      try {
+        socket.write('HTTP/1.1 502 Bad Gateway\r\n\r\n');
+        socket.destroy();
+      } catch {}
     });
+    return;
+  }
     return;
   }
 
