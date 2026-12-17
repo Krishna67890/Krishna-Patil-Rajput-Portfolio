@@ -424,6 +424,10 @@ const server = http.createServer(async (req, res) => {
           const configInjection = `
             <script>
               try {
+                localStorage.removeItem('noVNC_host');
+                localStorage.removeItem('noVNC_port');
+                localStorage.removeItem('noVNC_path');
+                localStorage.removeItem('noVNC_encrypt');
                 localStorage.setItem('noVNC_host', window.location.hostname);
                 localStorage.setItem('noVNC_port', window.location.port || (window.location.protocol === 'https:' ? '443' : '80'));
                 localStorage.setItem('noVNC_path', 'websockify');
