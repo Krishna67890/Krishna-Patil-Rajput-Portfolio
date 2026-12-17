@@ -416,6 +416,34 @@ const server = http.createServer(async (req, res) => {
       if (proxyRes.statusCode === 404) {
         auditLog(`NOVNC_404 path=${req.url} target=${targetPath}`);
       }
+
+      if (targetPath.includes('vnc.html') && proxyRes.headers['content-type'] && proxyRes.headers['content-type'].includes('text/html')) {
+        let body = '';
+        proxyRes.on('data', chunk => { body += chunk; });
+        proxyRes.on('end', () => {
+          const configInjection = `
+            <script>
+              try {
+                localStorage.setItem('noVNC_host', window.location.hostname);
+                localStorage.setItem('noVNC_port', window.location.port || (window.location.protocol === 'https:' ? '443' : '80'));
+                localStorage.setItem('noVNC_path', 'websockify');
+                localStorage.setItem('noVNC_encrypt', window.location.protocol === 'https:' ? '1' : '0');
+              } catch(e) {}
+            </script>
+          `;
+          if (body.includes('</body>')) {
+            body = body.replace('</body>', configInjection + '</body>');
+          } else {
+            body += configInjection;
+          }
+          const headers = { ...proxyRes.headers };
+          headers['content-length'] = Buffer.byteLength(body);
+          res.writeHead(proxyRes.statusCode, headers);
+          res.end(body);
+        });
+        return;
+      }
+
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res, { end: true });
     });
