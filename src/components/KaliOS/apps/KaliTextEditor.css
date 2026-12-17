@@ -1,0 +1,87 @@
+.kali-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0d1117;
+  color: #e2e8f0;
+}
+
+.kali-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #161d29;
+  border-bottom: 1px solid #263143;
+}
+
+.kali-editor-bar input {
+  flex: 1;
+  background: #090c11;
+  border: 1px solid #303d52;
+  color: #f8fafc;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.kali-editor-bar button {
+  background: #1f2939;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kali-editor-bar button.save {
+  background: #367bf0;
+  border-color: #367bf0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.kali-editor-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.kali-editor-gutter {
+  padding: 12px 10px;
+  background: #0a0d12;
+  color: #475569;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid #1e2634;
+}
+
+.kali-editor-main textarea {
+  flex: 1;
+  min-height: 100%;
+  background: transparent;
+  color: #f1f5f9;
+  border: none;
+  outline: none;
+  padding: 12px;
+  resize: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.kali-editor-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: #141b26;
+  border-top: 1px solid #242e3f;
+  font-size: 11px;
+  color: #94a3b8;
+}

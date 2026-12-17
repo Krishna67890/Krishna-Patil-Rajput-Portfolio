@@ -1,0 +1,249 @@
+.xfce-desktop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Cantarell', 'Noto Sans', 'Inter', sans-serif;
+  background: #0b1420;
+  overscroll-behavior: none;
+}
+
+.xfce-desktop .kali-wallpaper-svg,
+.xfce-desktop .kali-animated-wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+  transform: translateZ(0);
+}
+
+.xfce-desktop-icons {
+  position: absolute;
+  top: 44px;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  z-index: 5;
+}
+
+.xfce-desktop.icons-horizontal .xfce-desktop-icons {
+  flex-direction: row;
+  right: 8px;
+  align-items: flex-start;
+}
+
+.xfce-desktop-icon {
+  width: 82px;
+  padding: 6px 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: #f3f4f6;
+}
+
+.xfce-desktop.icon-size-compact .xfce-desktop-icon {
+  width: 72px;
+  padding: 4px 3px;
+}
+
+.xfce-desktop.icon-size-large .xfce-desktop-icon {
+  width: 96px;
+  padding: 8px 6px;
+}
+
+.xfce-desktop-icon:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.xfce-desktop-icon.selected {
+  background: rgba(39, 119, 255, 0.32);
+  border-color: #2777ff;
+}
+
+.xfce-dicon-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+}
+
+.xfce-dicon-label {
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 2px #000000, 0 0 4px rgba(0, 0, 0, 0.9);
+  word-break: break-word;
+}
+
+.xfwm-alttab-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 5200;
+}
+
+.xfwm-alttab-list {
+  background: rgba(25, 29, 36, 0.96);
+  border: 1px solid #0b0d10;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  overflow-x: auto;
+}
+
+.xfwm-alttab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 92px;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.xfwm-alttab-item.selected {
+  background: rgba(39, 119, 255, 0.25);
+  border-color: #2777ff;
+  color: #ffffff;
+}
+
+.xfce-context-menu {
+  position: fixed;
+  width: 210px;
+  background: #1f2329;
+  border: 1px solid #0b0d10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding: 4px;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.xfce-context-menu button {
+  background: transparent;
+  border: none;
+  color: #e5e7eb;
+  text-align: left;
+  padding: 5px 10px;
+  border-radius: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.xfce-context-menu button:hover {
+  background: #2777ff;
+  color: #ffffff;
+}
+
+.xfce-context-menu button.accent {
+  color: #60a5fa;
+}
+
+.xfce-context-menu button.accent:hover {
+  color: #ffffff;
+}
+
+.xfce-ctx-sep {
+  height: 1px;
+  background: #2e343e;
+  margin: 3px 0;
+}
+
+.xfce-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5500;
+  padding: 16px;
+}
+
+.xfce-modal {
+  width: 100%;
+  max-width: 320px;
+  background: #1f2329;
+  border: 1px solid #0b0d10;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  padding: 14px;
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xfce-modal-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.xfce-modal input {
+  background: #13161b;
+  border: 1px solid #353b46;
+  color: #f3f4f6;
+  padding: 6px 9px;
+  border-radius: 2px;
+  outline: none;
+}
+
+.xfce-modal input:focus {
+  border-color: #2777ff;
+}
+
+.xfce-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.xfce-modal-actions button {
+  background: #2a2f3a;
+  border: 1px solid #3b4250;
+  color: #e5e7eb;
+  padding: 5px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.xfce-modal-actions button.primary {
+  background: #2777ff;
+  border-color: #1d64dc;
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .xfce-desktop-icons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    right: 8px;
+    overflow-y: auto;
+  }
+}

@@ -37,14 +37,16 @@ const HamburgerMenu = ({ isOpen, toggleMenu, items }) => {
             <li key={index}>
               <a
                 href={item.href || '#'}
+                className={item.icon ? 'hamburger-item-with-icon' : undefined}
                 onClick={(e) => {
-                  if (!item.isDownload && !item.action) e.preventDefault();
+                  if (!item.isDownload) e.preventDefault();
                   handleClick(item);
                 }}
                 download={item.isDownload ? "Krishna_Patil_Resume.pdf" : undefined}
                 onMouseEnter={() => speak(item.desc)}
               >
-                {item.name}
+                {item.icon && <span className="hamburger-item-icon">{item.icon}</span>}
+                <span>{item.name}</span>
               </a>
             </li>
           ))}

@@ -1,0 +1,281 @@
+.kali-settings-mgr {
+  height: 100%;
+  display: flex;
+  background: #1a1d23;
+  color: #e5e7eb;
+  font-family: 'Cantarell', 'Noto Sans', 'Inter', sans-serif;
+  font-size: 12.5px;
+}
+
+.ks-sidebar {
+  width: 175px;
+  min-width: 145px;
+  background: #15181d;
+  border-right: 1px solid #0b0d10;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.ks-side-hdr {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  padding: 4px 8px 8px;
+}
+
+.ks-sidebar button {
+  background: transparent;
+  border: none;
+  color: #d1d5db;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ks-sidebar button:hover {
+  background: #252a33;
+}
+
+.ks-sidebar button.active {
+  background: #2777ff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ks-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+}
+
+.ks-section {
+  background: #20242c;
+  border: 1px solid #2e343e;
+  border-radius: 2px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ks-section h3 {
+  font-size: 14px;
+  color: #60a5fa;
+  margin: 0;
+}
+
+.ks-note {
+  margin: 0;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ks-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.ks-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.ks-control select {
+  background: #13161b;
+  border: 1px solid #353b46;
+  color: #f3f4f6;
+  padding: 6px 8px;
+  border-radius: 2px;
+}
+
+.ks-control.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ks-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ks-kv-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: #15181d;
+  border: 1px solid #2a303a;
+  font-size: 12px;
+}
+
+.ks-danger-box {
+  border-top: 1px solid #2e343e;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.ks-danger-box p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.ks-reset-btn {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  padding: 6px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ks-wallpaper-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ks-wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+}
+
+.ks-wp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: #15181d;
+  border: 1px solid #2e343e;
+  border-radius: 3px;
+  cursor: pointer;
+  text-align: left;
+  color: #d1d5db;
+}
+
+.ks-wp-card:hover {
+  border-color: #4b5563;
+}
+
+.ks-wp-card.active {
+  border-color: #367bf0;
+  background: rgba(54, 123, 240, 0.14);
+  color: #ffffff;
+}
+
+.ks-wp-thumb {
+  width: 100%;
+  height: 58px;
+  border-radius: 2px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 4px;
+}
+
+.ks-wp-thumb small {
+  background: rgba(0, 0, 0, 0.65);
+  color: #93c5fd;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ks-wp-label {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.ks-wp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ks-wp-upload-btn {
+  background: #367bf0;
+  border: 1px solid #2563eb;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ks-wp-upload-btn:hover {
+  background: #2563eb;
+}
+
+.ks-wp-reset-btn {
+  background: #252a33;
+  border: 1px solid #3c4452;
+  color: #e5e7eb;
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ks-upload-err {
+  margin: 0;
+  font-size: 11.5px;
+  color: #fca5a5;
+}
+
+@media (max-width: 640px) {
+  .kali-settings-mgr {
+    flex-direction: column;
+  }
+
+  .ks-sidebar {
+    width: 100%;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid #0b0d10;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 6px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .ks-side-hdr {
+    display: none;
+  }
+
+  .ks-sidebar button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ks-content {
+    padding: 10px;
+  }
+
+  .ks-wallpaper-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+}

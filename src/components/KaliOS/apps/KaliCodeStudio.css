@@ -1,0 +1,716 @@
+.kcs-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1e1e1e;
+  color: #cccccc;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.kcs-root.kcs-light {
+  background: #ffffff;
+  color: #333333;
+}
+
+.kcs-topbar {
+  height: 32px;
+  background: #323233;
+  border-bottom: 1px solid #1e1e1e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  gap: 8px;
+}
+
+.kcs-menubar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kcs-menus {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.kcs-menu-wrap {
+  position: relative;
+}
+
+.kcs-menu-wrap > button {
+  background: transparent;
+  border: none;
+  color: #cccccc;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kcs-menu-wrap > button:hover,
+.kcs-menu-wrap > button.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.kcs-dropdown {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  min-width: 220px;
+  background: #252526;
+  border: 1px solid #454545;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  padding: 4px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+
+.kcs-dropdown button {
+  background: transparent;
+  border: none;
+  color: #cccccc;
+  text-align: left;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kcs-dropdown button:hover {
+  background: #04395e;
+  color: #ffffff;
+}
+
+.kcs-cmd-pill {
+  flex: 1;
+  max-width: 380px;
+  height: 22px;
+  background: #3c3c3c;
+  border: 1px solid #4b4b4b;
+  border-radius: 5px;
+  color: #cccccc;
+  font-size: 11.5px;
+  padding: 0 10px;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kcs-top-actions {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.kcs-top-actions button {
+  background: #3c3c3c;
+  border: 1px solid #4b4b4b;
+  color: #e5e7eb;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.kcs-top-actions button.run {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.kcs-workbench {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.kcs-activity-bar {
+  width: 48px;
+  background: #333333;
+  border-right: 1px solid #1e1e1e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+  gap: 4px;
+}
+
+.kcs-act-btn {
+  position: relative;
+  width: 48px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  color: #858585;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.kcs-act-btn:hover,
+.kcs-act-btn.active {
+  color: #ffffff;
+}
+
+.kcs-act-btn.active {
+  border-left-color: #007acc;
+}
+
+.kcs-act-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 7px;
+  background: #007acc;
+  color: #ffffff;
+  font-size: 9.5px;
+  padding: 1px 4px;
+  border-radius: 999px;
+}
+
+.kcs-sidebar {
+  width: 235px;
+  min-width: 180px;
+  background: #252526;
+  border-right: 1px solid #181818;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.kcs-side-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #bbbbbb;
+}
+
+.kcs-side-hdr-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.kcs-side-hdr-btns button {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.kcs-ws-select {
+  padding: 0 8px 6px;
+}
+
+.kcs-ws-select select,
+.kcs-input {
+  width: 100%;
+  background: #141414;
+  border: 1px solid #3c3c3c;
+  color: #e5e7eb;
+  padding: 4px 7px;
+  border-radius: 3px;
+  font-size: 12px;
+  outline: none;
+}
+
+.kcs-tree-scroll,
+.kcs-side-pad {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.kcs-side-pad {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kcs-tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 6px;
+}
+
+.kcs-tree-row:hover {
+  background: #2a2d2e;
+}
+
+.kcs-tree-row.active {
+  background: #094771;
+  color: #ffffff;
+}
+
+.kcs-tree-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: 4px 2px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kcs-tree-actions {
+  display: none;
+  gap: 3px;
+}
+
+.kcs-tree-row:hover .kcs-tree-actions {
+  display: flex;
+}
+
+.kcs-tree-actions button {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.kcs-center {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kcs-tabs {
+  display: flex;
+  background: #252526;
+  border-bottom: 1px solid #181818;
+  overflow-x: auto;
+}
+
+.kcs-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #2d2d2d;
+  border-right: 1px solid #1e1e1e;
+  color: #969696;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kcs-tab.active {
+  background: #1e1e1e;
+  color: #ffffff;
+  border-top: 1px solid #007acc;
+}
+
+.kcs-tab button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kcs-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px;
+  background: #1e1e1e;
+  border-bottom: 1px solid #282828;
+  font-size: 11.5px;
+  color: #a9a9a9;
+}
+
+.kcs-crumb-sep {
+  color: #6b7280;
+}
+
+.kcs-editor-split {
+  flex: 1;
+  min-height: 140px;
+  display: flex;
+  min-width: 0;
+}
+
+.kcs-editor-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kcs-live-preview {
+  width: 44%;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #2b2b2b;
+  background: #ffffff;
+}
+
+.kcs-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: #252526;
+  color: #cccccc;
+  font-size: 11.5px;
+  border-bottom: 1px solid #181818;
+}
+
+.kcs-preview-bar button {
+  background: #333333;
+  border: 1px solid #454545;
+  color: #e5e7eb;
+  padding: 2px 7px;
+  font-size: 11px;
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+.kcs-live-preview iframe {
+  flex: 1;
+  border: none;
+  width: 100%;
+  background: #ffffff;
+}
+
+.kcs-welcome {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #858585;
+  gap: 8px;
+}
+
+.kcs-bottom-panel {
+  height: 190px;
+  min-height: 120px;
+  background: #181818;
+  border-top: 1px solid #2b2b2b;
+  display: flex;
+  flex-direction: column;
+}
+
+.kcs-bottom-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  background: #252526;
+  border-bottom: 1px solid #1e1e1e;
+}
+
+.kcs-bottom-tabs button {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: #9ca3af;
+  padding: 6px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kcs-bottom-tabs button.active {
+  color: #ffffff;
+  border-bottom-color: #007acc;
+}
+
+.kcs-close-panel {
+  margin-left: auto;
+}
+
+.kcs-bottom-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kcs-output-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.kcs-out-ok { color: #4ade80; }
+.kcs-out-error { color: #f87171; }
+.kcs-out-warn { color: #fbbf24; }
+.kcs-out-info { color: #60a5fa; }
+.kcs-muted { color: #858585; font-size: 11.5px; }
+
+.kcs-statusbar {
+  height: 22px;
+  background: #007acc;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.kcs-status-left,
+.kcs-status-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kcs-statusbar button,
+.kcs-statusbar select {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kcs-statusbar select option {
+  color: #000000;
+}
+
+.kcs-primary-btn {
+  background: #0e639c;
+  border: none;
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.kcs-sec-btn {
+  background: #333333;
+  border: 1px solid #454545;
+  color: #e5e7eb;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.kcs-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kcs-search-hit,
+.kcs-ext-card,
+.kcs-git-row {
+  background: #1e1e1e;
+  border: 1px solid #333333;
+  border-radius: 4px;
+  padding: 6px 8px;
+  text-align: left;
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kcs-search-hit {
+  cursor: pointer;
+}
+
+.kcs-git-row {
+  flex-direction: row;
+  justify-content: space-between;
+  font-size: 11.5px;
+}
+
+.kcs-setting-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.kcs-palette-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 60px;
+  z-index: 5700;
+}
+
+.kcs-palette {
+  width: 92%;
+  max-width: 520px;
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.kcs-palette input {
+  width: 100%;
+  background: #3c3c3c;
+  border: none;
+  color: #ffffff;
+  padding: 10px 12px;
+  font-size: 13px;
+  outline: none;
+}
+
+.kcs-palette-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.kcs-palette-list button {
+  background: transparent;
+  border: none;
+  color: #cccccc;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.kcs-palette-list button:hover {
+  background: #094771;
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .kcs-menus,
+  .kcs-cmd-pill {
+    display: none;
+  }
+  .kcs-sidebar {
+    width: 170px;
+    min-width: 135px;
+  }
+  .kcs-live-preview {
+    width: 50%;
+    min-width: 150px;
+  }
+  .kcs-activity-bar {
+    width: 40px;
+  }
+  .kcs-act-btn {
+    width: 40px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 520px) {
+  .kcs-workbench {
+    flex-direction: column;
+  }
+  .kcs-activity-bar {
+    width: 100%;
+    height: 38px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding-top: 0;
+    border-right: none;
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .kcs-act-btn {
+    border-left: none;
+    border-bottom: 2px solid transparent;
+  }
+  .kcs-act-btn.active {
+    border-left: none;
+    border-bottom-color: #007acc;
+  }
+  .kcs-sidebar {
+    width: 100%;
+    max-height: 185px;
+    border-right: none;
+    border-bottom: 1px solid #181818;
+  }
+}
+
+.kcs-sql-results {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+}
+
+.kcs-sql-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #252526;
+  border-bottom: 1px solid #1a1a1a;
+  font-size: 11px;
+  color: #93c5fd;
+  flex-wrap: wrap;
+}
+
+.kcs-sql-tx-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.kcs-sql-tx-btns button {
+  background: #333333;
+  border: 1px solid #454545;
+  color: #e5e7eb;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.kcs-tx-badge {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.kcs-sql-block {
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.kcs-sql-meta {
+  padding: 5px 10px;
+  font-size: 11px;
+  color: #4ade80;
+  background: #1a1d24;
+}

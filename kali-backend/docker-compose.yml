@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  kali-workstation:
+    build: .
+    container_name: kali-workstation-isolated
+    restart: unless-stopped
+    environment:
+      - PORT=8080
+      - KALI_WS_AUTH_TOKEN=${KALI_WS_AUTH_TOKEN:-change-this-secret-token}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,https://krishna-patil-rajput.vercel.app}
+      - SESSION_TIMEOUT_MS=1800000
+      - MAX_CONCURRENT_SESSIONS=4
+      - PG_BRIDGE_PASSWORD=${PG_BRIDGE_PASSWORD:-kali}
+    ports:
+      # Never bind PostgreSQL 5432 to public interfaces; access via authenticated gateway
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:6080:6080"
+    volumes:
+      - kali_home:/home
+      - kali_root:/root
+      - kali_pgdata:/var/lib/postgresql
+    # Isolate container privileges — never mount docker.sock
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - NET_RAW
+    cpus: "2.0"
+    mem_limit: "2g"
+    pids_limit: 256
+
+volumes:
+  kali_home:
+  kali_root:
+  kali_pgdata:

@@ -1,0 +1,150 @@
+.kali-boot-screen {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  color: #d4d4d8;
+  font-family: 'DejaVu Sans Mono', 'Fira Code', 'Consolas', monospace;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 100;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.38s ease;
+}
+
+.kali-boot-screen.fade-out {
+  opacity: 0;
+}
+
+.kali-plymouth-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-boot-gif-stage {
+  width: min(74vw, 980px);
+  max-height: 68vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.kali-boot-gif-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 68vh;
+  object-fit: contain;
+}
+
+.kali-boot-fallback {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-boot-pulse-ring {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  border: 1px solid rgba(50, 150, 207, 0.45);
+  animation: kali-boot-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes kali-boot-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.35; }
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+
+.kali-boot-dragon {
+  position: relative;
+  z-index: 1;
+}
+
+.kali-boot-wordmark {
+  font-size: 12.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  font-weight: 600;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.kali-progress-track {
+  width: min(320px, 72vw);
+  height: 2px;
+  background: #1a1e24;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.kali-progress-fill {
+  height: 100%;
+  background: #2777ff;
+  transition: width 0.08s linear;
+}
+
+.kali-systemd-logs {
+  width: min(640px, 92vw);
+  min-height: 105px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #9ca3af;
+}
+
+.kali-systemd-line {
+  display: flex;
+  gap: 8px;
+}
+
+.kali-ok-tag {
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+.kali-boot-corner {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #71717a;
+}
+
+.kali-boot-corner button {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kali-boot-corner button:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .kali-boot-gif-stage {
+    width: 92vw;
+    max-height: 56vh;
+  }
+  .kali-boot-gif-img {
+    max-height: 56vh;
+  }
+}

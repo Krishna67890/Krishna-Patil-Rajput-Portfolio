@@ -1,0 +1,1010 @@
+================================================================================
+                KALI LINUX COMPLETE COMMAND HANDBOOK (kali.txt)
+       Curated Educational Reference | Krishna Patil Rajput Portfolio
+  Includes: 31 Sections | Beginner, Intermediate & Advanced Learning Levels
+  Notice: Educational reference — practice strictly on authorized local labs
+================================================================================
+
+--------------------------------------------------------------------------------
+1. INTRODUCTION TO KALI LINUX  [Level: Beginner]
+--------------------------------------------------------------------------------
+Kali Linux is an open-source, Debian-based Linux distribution maintained by
+OffSec, engineered for cybersecurity education, penetration testing, security
+auditing, and digital forensics.
+
+Key Concepts:
+  * Maintained by OffSec (formerly Offensive Security) and derived from Debian Testing.
+  * Ships with hundreds of pre-packaged security, networking, forensics, and reverse-engineering utilities.
+  * Uses a non-root default user (`kali`) since Kali 2020.1, enforcing least privilege via `sudo`.
+  * Supports bare-metal installs, VirtualBox/VMware images, WSL2, Docker containers, NetHunter (Android), and cloud VMs.
+
+  [Command] cat /etc/os-release  (Level: Beginner)
+    Syntax:            cat /etc/os-release
+    What it does:      Displays operating system identification metadata including distribution name, version, and Debian base.
+    Parameters:
+      - /etc/os-release: Standard systemd/Linux file holding OS release key-value pairs.
+    Example usage:     cat /etc/os-release
+    Expected output:
+      | PRETTY_NAME="Kali GNU/Linux Rolling"
+      | NAME="Kali GNU/Linux"
+      | ID=kali
+      | ID_LIKE=debian
+      | VERSION_ID="2026.1"
+    Practical use case: Verify that you are running inside an authentic Kali Linux environment before installing metapackages.
+    Common errors:      No such file or directory on very old non-systemd UNIX systems; use `lsb_release -a` instead.
+    Safety precautions: Read-only inspection command; safe on all systems.
+
+--------------------------------------------------------------------------------
+2. KALI LINUX ARCHITECTURE  [Level: Beginner]
+--------------------------------------------------------------------------------
+Understanding the Linux kernel, Filesystem Hierarchy Standard (FHS), user-space
+vs kernel-space, and how Kali organizes binaries, configs, logs, and wordlists.
+
+Key Concepts:
+  * Kernel Space vs User Space: Hardware drivers, memory, and networking live in the Linux kernel; shells and tools run in user space.
+  * Key FHS directories: `/bin` (essential binaries), `/etc` (configs), `/home` (user files), `/var/log` (logs), `/usr/share` (wordlists & shared docs), `/tmp` (temporary files).
+  * Rolling Release Model: `kali-rolling` continuously updates packages rather than locking to fixed multi-year releases.
+
+  [Command] uname  (Level: Beginner)
+    Syntax:            uname [OPTIONS]
+    What it does:      Prints system and Linux kernel information such as kernel name, hostname, release, and CPU architecture.
+    Parameters:
+      - -a: Print all system information in order.
+      - -r: Print the Linux kernel release version.
+      - -m: Print machine hardware architecture (e.g., x86_64, aarch64).
+    Example usage:     uname -a
+    Expected output:
+      | Linux kali 6.11.2-kali-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux
+    Practical use case: Confirm CPU architecture (x86_64 vs ARM64) before downloading compatible tools or kernel headers.
+    Common errors:      Passing invalid flags like `uname -z` returns an invalid option error.
+    Safety precautions: Read-only command; safe to run anytime.
+
+--------------------------------------------------------------------------------
+3. DESKTOP ENVIRONMENT OVERVIEW  [Level: Beginner]
+--------------------------------------------------------------------------------
+Kali Linux defaults to XFCE (lightweight, fast, customizable), while also
+offering GNOME, KDE Plasma, and i3.
+
+Key Concepts:
+  * Top Panel (`xfce4-panel`): Application Menu (Whisker), open window list, workspace switcher, network/audio/battery tray, and clock.
+  * File Manager (`Thunar`): Fast GTK file manager supporting custom actions and split views.
+  * Terminal Emulator (`QTerminal`): Supports split panes, tabs, transparency, and custom color schemes.
+  * Display Manager (`LightDM`): Handles graphical login and session selection.
+
+  [Command] echo $XDG_CURRENT_DESKTOP  (Level: Beginner)
+    Syntax:            echo $XDG_CURRENT_DESKTOP
+    What it does:      Prints the active graphical desktop environment variable (e.g., XFCE, GNOME, KDE).
+    Parameters:
+      - $XDG_CURRENT_DESKTOP: Environment variable set by the display session manager.
+    Example usage:     echo $XDG_CURRENT_DESKTOP
+    Expected output:
+      | XFCE
+    Practical use case: Check which desktop environment is active before troubleshooting GUI themes or panel plugins.
+    Common errors:      Returns empty line inside headless SSH sessions without an X11/Wayland GUI.
+    Safety precautions: Read-only environment query.
+
+--------------------------------------------------------------------------------
+4. LINUX TERMINAL FUNDAMENTALS  [Level: Beginner]
+--------------------------------------------------------------------------------
+Kali defaults to Zsh (`kali-linux` theme with 2-line prompt, syntax
+highlighting, and autosuggestions), alongside Bash.
+
+Key Concepts:
+  * Two-line prompt: `┌──(user㉿host)-[cwd]` and `└─$` (`#` indicates root shell).
+  * Standard streams: `stdin` (0), `stdout` (1), `stderr` (2).
+  * Pipes (`|`) send stdout of one command into stdin of the next; redirection (`>`, `>>`) writes output to files.
+
+  [Command] echo  (Level: Beginner)
+    Syntax:            echo [OPTIONS] [STRING...]
+    What it does:      Outputs text strings or expanded environment variables to standard output.
+    Parameters:
+      - -n: Do not print the trailing newline character.
+      - -e: Enable interpretation of backslash escapes like \n and \t.
+    Example usage:     echo "Learning Kali Linux" > ~/note.txt
+    Expected output:
+      | Learning Kali Linux (written to ~/note.txt)
+    Practical use case: Quickly write configuration lines, debug scripts, or inspect variables like `$PATH`.
+    Common errors:      Forgetting quotes around strings with special characters (`$`, `*`, `!`).
+    Safety precautions: Watch out when redirecting with `>` because it overwrites existing file contents; use `>>` to append.
+
+  [Command] man  (Level: Beginner)
+    Syntax:            man [SECTION] COMMAND
+    What it does:      Opens the built-in Linux manual page explaining syntax, options, exit codes, and examples.
+    Parameters:
+      - COMMAND: Name of the command or config file to look up.
+      - -k: Search manual page descriptions for a keyword.
+    Example usage:     man ls
+    Expected output:
+      | LS(1)  User Commands  NAME: ls - list directory contents...
+    Practical use case: Verify exact flags of any command offline during lab work.
+    Common errors:      `No manual entry for ...` if minimal container omits docs or command is a shell builtin.
+    Safety precautions: Read-only documentation viewer; press `q` to quit.
+
+--------------------------------------------------------------------------------
+5. BASIC LINUX COMMANDS  [Level: Beginner]
+--------------------------------------------------------------------------------
+Essential everyday CLI commands for navigation, directory listing, viewing
+files, and clearing terminal clutter.
+
+Key Concepts:
+  * Paths can be absolute (`/home/krishna/kali.txt`) or relative (`./Documents`, `..`).
+  * `~` always expands to the current user's home directory.
+
+  [Command] ls  (Level: Beginner)
+    Syntax:            ls [OPTIONS] [FILE/DIR...]
+    What it does:      Lists files and directories along with optional permissions, ownership, sizes, and timestamps.
+    Parameters:
+      - -l: Long listing format showing permissions, owner, size, and date.
+      - -a: Include hidden dotfiles starting with `.`.
+      - -h: Human-readable file sizes (K, M, G) when combined with `-l`.
+    Example usage:     ls -la ~
+    Expected output:
+      | drwxr-xr-x 1 krishna krishna 4096 Dec 17 18:00 Desktop
+      | -rw-r--r-- 1 krishna krishna 2410 Dec 17 18:00 kali.txt
+    Practical use case: Inspect directory contents, hidden config files, and file permissions.
+    Common errors:      `ls: cannot access ...: No such file or directory` when path has a typo.
+    Safety precautions: Read-only listing command.
+
+  [Command] pwd  (Level: Beginner)
+    Syntax:            pwd
+    What it does:      Prints the full absolute path of the current working directory.
+    Parameters:
+      - -P: Resolve symlinks to show the physical directory path.
+    Example usage:     pwd
+    Expected output:
+      | /home/krishna
+    Practical use case: Confirm your exact filesystem location before running `rm`, `cp`, or `mv`.
+    Common errors:      None under normal usage.
+    Safety precautions: Always verify `pwd` before running destructive commands.
+
+  [Command] cd  (Level: Beginner)
+    Syntax:            cd [DIRECTORY]
+    What it does:      Changes the current shell working directory.
+    Parameters:
+      - ~: Return to home directory.
+      - ..: Move up one parent directory.
+      - -: Switch back to the previous working directory.
+    Example usage:     cd ~/Documents
+    Expected output:
+      | Prompt updates to ┌──(krishna㉿kali)-[~/Documents]
+    Practical use case: Navigate between project, wordlist, and log directories.
+    Common errors:      `cd: foo: Not a directory` if target is a regular file; `Permission denied` on restricted folders.
+    Safety precautions: Read/navigation builtin; safe.
+
+  [Command] cat  (Level: Beginner)
+    Syntax:            cat [OPTIONS] FILE...
+    What it does:      Concatenates and prints file contents directly to the terminal.
+    Parameters:
+      - -n: Number all output lines.
+    Example usage:     cat /etc/hostname
+    Expected output:
+      | kali
+    Practical use case: Read short text files, configs, and scripts.
+    Common errors:      Printing large binary files scrambles terminal output; check with `file` first.
+    Safety precautions: Avoid running `cat` on huge multi-GB logs; use `less`, `head`, or `tail`.
+
+--------------------------------------------------------------------------------
+6. FILE AND DIRECTORY MANAGEMENT  [Level: Beginner]
+--------------------------------------------------------------------------------
+Create, copy, move, rename, search, and remove files and directories cleanly.
+
+Key Concepts:
+  * Always double-check paths before `rm -rf`.
+  * Use `tree` for quick visual hierarchy checks.
+
+  [Command] mkdir  (Level: Beginner)
+    Syntax:            mkdir [OPTIONS] DIRECTORY...
+    What it does:      Creates one or more new directories.
+    Parameters:
+      - -p: Create parent directories as needed without error if existing.
+    Example usage:     mkdir -p ~/Labs/recon/output
+    Expected output:
+      | Directory tree ~/Labs/recon/output created.
+    Practical use case: Organize lab notes, scan logs, and scripts per target project.
+    Common errors:      `File exists` if directory already exists without `-p`.
+    Safety precautions: Non-destructive creation.
+
+  [Command] touch  (Level: Beginner)
+    Syntax:            touch FILE...
+    What it does:      Creates an empty file if it does not exist, or updates its modification timestamp.
+    Parameters:
+      - FILE: Name or path of the file to create/update.
+    Example usage:     touch ~/notes.txt
+    Expected output:
+      | Empty file ~/notes.txt created.
+    Practical use case: Initialize placeholder files, scripts, or test artifacts.
+    Common errors:      `Permission denied` in read-only directories like `/etc` without sudo.
+    Safety precautions: Safe; does not erase existing file content.
+
+  [Command] cp  (Level: Beginner)
+    Syntax:            cp [OPTIONS] SOURCE DEST
+    What it does:      Copies files or directories from source to destination.
+    Parameters:
+      - -r: Copy directories recursively.
+      - -i: Prompt before overwriting an existing file.
+    Example usage:     cp ~/kali.txt ~/Documents/kali_backup.txt
+    Expected output:
+      | File copied to ~/Documents/kali_backup.txt.
+    Practical use case: Back up configuration files before editing them.
+    Common errors:      `omitting directory` when copying a folder without `-r`.
+    Safety precautions: Use `-i` to avoid silently overwriting important files.
+
+  [Command] mv  (Level: Beginner)
+    Syntax:            mv [OPTIONS] SOURCE DEST
+    What it does:      Moves or renames files and directories.
+    Parameters:
+      - -i: Ask confirmation before overwriting.
+      - -v: Verbose output showing moved items.
+    Example usage:     mv ~/old_name.txt ~/Documents/new_name.txt
+    Expected output:
+      | renamed ~/old_name.txt -> ~/Documents/new_name.txt
+    Practical use case: Reorganize files or rename drafts.
+    Common errors:      Moving into a typo path accidentally renames the file instead of placing it in a directory.
+    Safety precautions: Verify destination ends with `/` when moving into a directory.
+
+  [Command] rm  (Level: Beginner)
+    Syntax:            rm [OPTIONS] FILE...
+    What it does:      Permanently removes files or directories (no Trash bin in CLI).
+    Parameters:
+      - -r: Recursively remove directories and their contents.
+      - -f: Force removal without confirmation prompts.
+      - -i: Interactive confirmation before each deletion.
+    Example usage:     rm -i ~/temp_test.txt
+    Expected output:
+      | Removed ~/temp_test.txt
+    Practical use case: Clean up temporary lab files and artifacts.
+    Common errors:      `cannot remove ...: Is a directory` when `-r` is omitted.
+    Safety precautions: CRITICAL: CLI `rm` bypasses Trash. Never run `rm -rf /` or wildcards without checking `ls` first.
+
+  [Command] find  (Level: Intermediate)
+    Syntax:            find PATH [EXPRESSION]
+    What it does:      Recursively searches directory trees for files matching names, types, sizes, or permissions.
+    Parameters:
+      - -name: Match filename pattern (case-sensitive).
+      - -iname: Case-insensitive filename match.
+      - -type: Filter by `f` (regular file) or `d` (directory).
+    Example usage:     find ~ -name "*.md"
+    Expected output:
+      | /home/krishna/Desktop/lab-notes.md
+      | /home/krishna/Documents/pentest-methodology.md
+    Practical use case: Locate configuration files, scripts, or SUID binaries during system audits.
+    Common errors:      Forgetting quotes around `*.md` causes the shell to expand the glob early.
+    Safety precautions: Redirect permission errors with `2>/dev/null` when searching `/`.
+
+  [Command] grep  (Level: Beginner)
+    Syntax:            grep [OPTIONS] PATTERN [FILE...]
+    What it does:      Searches text files or piped output for lines matching a string or regular expression.
+    Parameters:
+      - -i: Ignore uppercase/lowercase differences.
+      - -n: Prefix each matching line with its line number.
+      - -r: Search directories recursively.
+    Example usage:     grep -in "nmap" ~/kali.txt
+    Expected output:
+      | Line matches highlighting occurrences of "nmap".
+    Practical use case: Filter logs, inspect auth failures, or search large wordlists and handbooks.
+    Common errors:      Hanging while waiting on stdin if you forget to pass a filename or pipe.
+    Safety precautions: Read-only search command.
+
+--------------------------------------------------------------------------------
+7. USER AND PERMISSION MANAGEMENT  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Linux controls access via users, groups, and rwx (read/write/execute) bits
+for owner, group, and others.
+
+Key Concepts:
+  * Permission string `-rwxr-xr--`: owner (`rwx`=7), group (`r-x`=5), others (`r--`=4).
+  * `sudo` executes a single command with elevated privileges rather than staying logged in as root.
+
+  [Command] id  (Level: Beginner)
+    Syntax:            id [USERNAME]
+    What it does:      Displays current user ID (UID), primary group ID (GID), and supplementary groups.
+    Parameters:
+      - USERNAME: Optional username to query; defaults to current user.
+    Example usage:     id
+    Expected output:
+      | uid=1000(krishna) gid=1000(krishna) groups=1000(krishna),27(sudo),132(wireshark)
+    Practical use case: Confirm whether your account belongs to `sudo`, `docker`, or `wireshark` groups.
+    Common errors:      `id: user: no such user` if username does not exist.
+    Safety precautions: Read-only identity check.
+
+  [Command] chmod  (Level: Intermediate)
+    Syntax:            chmod [OPTIONS] MODE FILE...
+    What it does:      Modifies file or directory access permissions using symbolic (`+x`) or octal (`755`) notation.
+    Parameters:
+      - +x: Grant execute permission so scripts can be run directly.
+      - 600: Owner read/write only (standard for SSH private keys).
+      - -R: Apply recursively to directories.
+    Example usage:     chmod +x ~/Scripts/recon_demo.sh
+    Expected output:
+      | Permissions updated to -rwxr-xr-x
+    Practical use case: Make custom Bash/Python scripts executable or lock down SSH keys (`chmod 600 ~/.ssh/id_ed25519`).
+    Common errors:      `chmod 777` exposes files to every local user—avoid this anti-pattern.
+    Safety precautions: Never blindly run `chmod -R 777 /` or grant world-write access on system folders.
+
+--------------------------------------------------------------------------------
+8. PACKAGE MANAGEMENT  [Level: Beginner]
+--------------------------------------------------------------------------------
+Kali uses APT (`apt`) and `dpkg` to query, install, update, and remove Debian
+`.deb` packages and metapackages.
+
+Key Concepts:
+  * Always run `sudo apt update` before installing packages so local metadata matches repository indexes.
+  * Kali metapackages like `kali-linux-default` or `kali-tools-top10` bundle curated toolsets.
+
+  [Command] apt  (Level: Beginner)
+    Syntax:            sudo apt [update|upgrade|install|remove|search|list] [PACKAGE]
+    What it does:      High-level Debian/Kali package manager handling dependency resolution and repository updates.
+    Parameters:
+      - update: Refresh local package index from configured repositories.
+      - upgrade: Upgrade installed packages to latest versions.
+      - install <pkg>: Install a package and its dependencies.
+      - search <term>: Search available packages by name or description.
+    Example usage:     apt search nmap
+    Expected output:
+      | nmap/kali-rolling 7.95+dfsg-1 amd64
+      |   The Network Mapper
+    Practical use case: Keep Kali tools patched and install utilities safely from signed repositories.
+    Common errors:      `Unable to locate package` happens when `apt update` was not run first.
+    Safety precautions: Only install packages from official signed Kali repositories; avoid untrusted third-party PPAs.
+
+  [Command] dpkg  (Level: Intermediate)
+    Syntax:            dpkg [OPTIONS] [PACKAGE/.deb]
+    What it does:      Low-level Debian package tool to list installed packages, inspect metadata, or install local `.deb` archives.
+    Parameters:
+      - -l: List all installed packages and their status (`ii`).
+      - -s <pkg>: Show detailed status and dependencies of a package.
+    Example usage:     dpkg -l | grep kali
+    Expected output:
+      | ii  kali-desktop-xfce  2026.1.0  all  Kali Linux XFCE desktop
+    Practical use case: Audit exact installed software versions on a system.
+    Common errors:      `dpkg` does not resolve missing dependencies automatically; follow with `apt -f install`.
+    Safety precautions: Inspect `.deb` checksums before installing local packages.
+
+--------------------------------------------------------------------------------
+9. PROCESS MANAGEMENT  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Inspect running processes, PIDs, CPU usage, background jobs, and terminate
+unresponsive programs cleanly.
+
+Key Concepts:
+  * Every running program has a unique Process ID (PID) and Parent PID (PPID).
+  * SIGTERM (`kill -15`) asks a process to exit gracefully; SIGKILL (`kill -9`) terminates immediately.
+
+  [Command] ps  (Level: Beginner)
+    Syntax:            ps [aux | -ef]
+    What it does:      Takes a snapshot of currently active processes with PID, user, CPU%, memory%, and command.
+    Parameters:
+      - a: Show processes for all users.
+      - u: Display user-oriented format with CPU/MEM columns.
+      - x: Include processes not attached to a terminal (daemons).
+    Example usage:     ps aux
+    Expected output:
+      | USER   PID %CPU %MEM COMMAND
+      | root     1  0.0  0.1 /sbin/init
+      | krishna 1042  0.4  1.2 zsh
+    Practical use case: Identify background services, verify daemons, or find a PID to inspect.
+    Common errors:      Mixing BSD style (`ps aux`) with POSIX dash (`ps -aux`) can print warnings.
+    Safety precautions: Read-only process snapshot.
+
+--------------------------------------------------------------------------------
+10. SYSTEM MONITORING  [Level: Beginner]
+--------------------------------------------------------------------------------
+Track CPU, RAM, swap, disk partitions, directory sizes, uptime, and hardware
+topology.
+
+Key Concepts:
+  * `free -h` explains available memory vs cached buffers.
+  * `df -h` checks partition capacity; `du -sh` checks folder size.
+
+  [Command] free  (Level: Beginner)
+    Syntax:            free [OPTIONS]
+    What it does:      Displays total, used, free, shared, buffer/cache, and available RAM and swap.
+    Parameters:
+      - -h: Human-readable units (MiB, GiB).
+      - -m: Show memory values in megabytes.
+    Example usage:     free -h
+    Expected output:
+      | Mem:  15Gi total, 3.8Gi used, 8.9Gi free, 11Gi available
+    Practical use case: Diagnose VM memory pressure when running memory-heavy tools like Ghidra or Burp Suite.
+    Common errors:      Confusing `free` with `available`; Linux uses spare RAM for disk cache and releases it when needed.
+    Safety precautions: Read-only telemetry.
+
+  [Command] df  (Level: Beginner)
+    Syntax:            df [OPTIONS]
+    What it does:      Reports filesystem disk space usage across mounted partitions.
+    Parameters:
+      - -h: Human-readable sizes.
+      - -T: Print filesystem type (ext4, tmpfs, etc.).
+    Example usage:     df -h
+    Expected output:
+      | /dev/nvme0n1p2  80G  24G  52G  32% /
+    Practical use case: Ensure sufficient free disk space before VM updates or large packet captures.
+    Common errors:      Full `/` partition breaks `apt upgrade` and GUI logins.
+    Safety precautions: Read-only check.
+
+  [Command] htop  (Level: Beginner)
+    Syntax:            htop
+    What it does:      Interactive terminal process viewer showing per-core CPU bars, memory meters, and sortable tasks.
+    Parameters:
+      - -u <user>: Show only processes owned by specified user.
+    Example usage:     htop
+    Expected output:
+      | Interactive multi-core CPU/RAM dashboard with process table.
+    Practical use case: Spot runaway processes or monitor CPU usage during builds and lab scans.
+    Common errors:      Not installed by default in ultra-minimal containers (fall back to `top`).
+    Safety precautions: Be careful before pressing F9 (Kill) on root processes.
+
+--------------------------------------------------------------------------------
+11. NETWORKING FUNDAMENTALS  [Level: Beginner]
+--------------------------------------------------------------------------------
+IPv4/IPv6 addressing, subnet masks, MAC addresses, loopback (`127.0.0.1`),
+default gateways, and TCP/UDP ports.
+
+Key Concepts:
+  * `lo` (`127.0.0.1`) is loopback for local testing; `eth0`/`wlan0` connect to LANs.
+  * Modern Linux replaces legacy `ifconfig`/`netstat` with `ip` and `ss` from `iproute2`.
+
+  [Command] ip  (Level: Beginner)
+    Syntax:            ip [addr|link|route] [show]
+    What it does:      Configures and displays network interfaces, IP addresses, link state, and kernel routing tables.
+    Parameters:
+      - addr / a: Show IPv4 and IPv6 addresses assigned to interfaces.
+      - route / r: Show routing table and default gateway.
+      - link: Show Layer-2 MAC addresses and UP/DOWN link state.
+    Example usage:     ip addr show
+    Expected output:
+      | 2: eth0: <BROADCAST,MULTICAST,UP> inet 10.0.2.15/24 brd 10.0.2.255
+    Practical use case: Verify your lab VM IP address and subnet before running local tests.
+    Common errors:      Forgetting `sudo` when attempting to modify interfaces.
+    Safety precautions: `ip a` / `ip r` are read-only; changing routes remotely can disconnect SSH.
+
+  [Command] ss  (Level: Intermediate)
+    Syntax:            ss [OPTIONS]
+    What it does:      Socket statistics utility showing listening TCP/UDP ports and active connections.
+    Parameters:
+      - -t: Show TCP sockets.
+      - -u: Show UDP sockets.
+      - -l: Show only listening sockets.
+      - -n: Numeric ports instead of service name resolution.
+    Example usage:     ss -tuln
+    Expected output:
+      | tcp  LISTEN  0  128  127.0.0.1:80  0.0.0.0:*
+    Practical use case: Verify which services are exposed locally on `127.0.0.1` vs `0.0.0.0`.
+    Common errors:      Omitting `-p` or `sudo` hides the owning process name.
+    Safety precautions: Read-only socket inspection.
+
+--------------------------------------------------------------------------------
+12. NETWORK TROUBLESHOOTING  [Level: Beginner]
+--------------------------------------------------------------------------------
+Diagnose connectivity, packet loss, latency hops, ARP neighbor tables, and
+HTTP endpoints.
+
+Key Concepts:
+  * Isolate faults layer by layer: Link (`ip link`) -> Local Gateway (`ping`) -> DNS (`dig`) -> Application (`curl`).
+
+  [Command] ping  (Level: Beginner)
+    Syntax:            ping [OPTIONS] DESTINATION
+    What it does:      Sends ICMP Echo Request packets to verify host reachability and round-trip latency.
+    Parameters:
+      - -c COUNT: Stop after sending COUNT packets (important on Linux since ping runs indefinitely otherwise).
+    Example usage:     ping -c 4 127.0.0.1
+    Expected output:
+      | 4 packets transmitted, 4 received, 0% packet loss, rtt avg = 0.04 ms
+    Practical use case: Verify local TCP/IP stack or lab VM connectivity.
+    Common errors:      100% packet loss does not always mean host is down—firewalls often drop ICMP.
+    Safety precautions: Always bound with `-c` and avoid flooding external hosts.
+
+  [Command] traceroute  (Level: Intermediate)
+    Syntax:            traceroute HOST
+    What it does:      Maps Layer-3 router hops between your host and a destination by incrementing IP TTL.
+    Parameters:
+      - -n: Display numeric IP addresses without DNS reverse lookups.
+    Example usage:     traceroute -n kali.local
+    Expected output:
+      | 1  10.0.2.2  0.45 ms
+      | 2  127.0.0.1  0.80 ms
+    Practical use case: Locate where packets stall or loop in a multi-subnet lab.
+    Common errors:      `* * *` hops indicate routers dropping TTL-exceeded ICMP responses.
+    Safety precautions: Use only on authorized/lab networks.
+
+  [Command] curl  (Level: Intermediate)
+    Syntax:            curl [OPTIONS] URL
+    What it does:      Transfers data over HTTP/HTTPS/FTP and inspects response headers and payloads.
+    Parameters:
+      - -I: Fetch HTTP response headers only (HEAD request).
+      - -v: Verbose output including TLS handshake and request/response headers.
+    Example usage:     curl -I http://127.0.0.1
+    Expected output:
+      | HTTP/1.1 200 OK
+      | Server: nginx/1.24.0
+    Practical use case: Debug REST APIs, check security headers, and verify local web servers.
+    Common errors:      Forgetting `-L` prevents following 301/302 redirects.
+    Safety precautions: Avoid piping untrusted remote scripts directly (`curl ... | bash`).
+
+--------------------------------------------------------------------------------
+13. DNS AND DOMAIN INFORMATION  [Level: Beginner]
+--------------------------------------------------------------------------------
+Query A, AAAA, MX, NS, and TXT DNS records and inspect domain registration
+concepts.
+
+Key Concepts:
+  * A = IPv4, AAAA = IPv6, MX = Mail Exchange, NS = Nameserver, TXT = SPF/DKIM/verification records.
+
+  [Command] dig  (Level: Intermediate)
+    Syntax:            dig [@SERVER] DOMAIN [RECORD_TYPE]
+    What it does:      Domain Information Groper queries DNS servers and prints detailed answer/authority sections.
+    Parameters:
+      - +short: Print concise record output only.
+      - MX / TXT / NS: Specify DNS record type to query.
+    Example usage:     dig kali.local A +short
+    Expected output:
+      | 10.0.2.15
+    Practical use case: Troubleshoot DNS resolution and verify SPF/DMARC configuration.
+    Common errors:      Empty answer section with `NXDOMAIN` means domain record does not exist.
+    Safety precautions: Passive DNS lookup; avoid automated zone-transfer spam on unauthorized domains.
+
+  [Command] nslookup  (Level: Beginner)
+    Syntax:            nslookup HOST [DNS_SERVER]
+    What it does:      Interactive or one-shot utility to resolve hostnames to IP addresses via DNS.
+    Parameters:
+      - -type=mx: Query mail server records.
+    Example usage:     nslookup kali.local
+    Expected output:
+      | Server: 127.0.0.53
+      | Name: kali.local
+      | Address: 10.0.2.15
+    Practical use case: Quick cross-platform DNS resolution check.
+    Common errors:      Local `/etc/hosts` overrides may differ from DNS server responses.
+    Safety precautions: Read-only DNS query.
+
+--------------------------------------------------------------------------------
+14. INFORMATION GATHERING AND OSINT  [Level: Beginner]
+--------------------------------------------------------------------------------
+Passive reconnaissance collects publicly available technical data (DNS,
+certificates, headers) without touching target systems directly.
+
+Key Concepts:
+  * Passive OSINT respects legal boundaries and avoids intrusive scanning.
+  * Tools like Maltego, `whois`, and `dig` help map authorized organizational assets.
+
+  [Command] whois  (Level: Beginner)
+    Syntax:            whois DOMAIN
+    What it does:      Queries public WHOIS/RDAP registries for domain registrar, creation/expiry dates, and nameservers.
+    Parameters:
+      - DOMAIN: Registered domain name or IP block to query.
+    Example usage:     whois kali.local
+    Expected output:
+      | Domain Name: KALI.LOCAL (Simulated Lab Domain)
+      | Name Server: ns1.kali.local
+    Practical use case: Verify domain ownership and scope boundaries before an authorized assessment.
+    Common errors:      Modern GDPR privacy redacts registrant personal emails.
+    Safety precautions: Use publicly documented WHOIS/RDAP lookups strictly for legitimate verification.
+
+--------------------------------------------------------------------------------
+15. NETWORK SCANNING CONCEPTS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Understand TCP 3-way handshakes (SYN, SYN-ACK, ACK), port states (open,
+closed, filtered), and service enumeration in isolated labs.
+
+Key Concepts:
+  * Open port: Service actively accepts connections. Closed: Host responds RST. Filtered: Firewall drops probes.
+  * Always test scanning commands strictly against `127.0.0.1` or dedicated lab VMs.
+
+  [Command] nmap  (Level: Intermediate)
+    Syntax:            nmap [SCAN_TYPE] [OPTIONS] TARGET
+    What it does:      Discovers active hosts, open TCP/UDP ports, service versions, and OS fingerprints.
+    Parameters:
+      - -sV: Probe open ports to determine service/version info.
+      - -sC: Run default safe NSE discovery scripts.
+      - -p <ports>: Scan specific ports (e.g., `-p 22,80,443` or `-p-` for all 65535).
+      - -F: Fast scan of top 100 common ports.
+    Example usage:     nmap -sV -p 22,80,3000 127.0.0.1
+    Expected output:
+      | 22/tcp open ssh OpenSSH 9.6
+      | 80/tcp open http nginx 1.24.0
+    Practical use case: Verify firewall rules and exposed services on your own development server.
+    Common errors:      SYN scan (`-sS`) requires root/sudo privileges; unprivileged users default to TCP connect (`-sT`).
+    Safety precautions: AUTHORIZED TARGETS ONLY. Unauthorized port scanning can violate law and network policies.
+
+--------------------------------------------------------------------------------
+16. VULNERABILITY ASSESSMENT CONCEPTS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Identify known weaknesses, misconfigurations, missing security patches, and
+CVEs systematically before exploitation.
+
+Key Concepts:
+  * CVSS scores rate severity (0.0-10.0) across Attack Vector, Privileges Required, and Impact.
+  * False positives happen—always manually verify automated scanner findings.
+
+  [Command] nikto  (Level: Beginner)
+    Syntax:            nikto -h TARGET_URL
+    What it does:      Audits web servers for outdated banners, dangerous default files, and missing HTTP security headers.
+    Parameters:
+      - -h: Target host URL or IP inside an authorized lab.
+      - -Tuning: Limit tests to specific categories (e.g., misconfigurations).
+    Example usage:     nikto -h http://127.0.0.1
+    Expected output:
+      | + /: X-Frame-Options header is not present.
+      | + /: X-Content-Type-Options header is not set.
+    Practical use case: Harden nginx/Apache configurations in staging before production deployment.
+    Common errors:      Scans can be slow if firewall tarpits connections.
+    Safety precautions: Generates high request volume; restrict to localhost or authorized staging servers.
+
+--------------------------------------------------------------------------------
+17. WEB SECURITY TESTING  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Audit OWASP Top 10 risks (Injection, Broken Access Control, XSS, Security
+Misconfiguration) against local training apps like DVWA and OWASP Juice Shop.
+
+Key Concepts:
+  * Always inspect HTTP methods, cookies (`HttpOnly`, `Secure`, `SameSite`), CSP, and authorization checks.
+  * Remediation focus: parameterized queries prevent SQLi; context-aware output encoding prevents XSS.
+
+  [Command] gobuster  (Level: Intermediate)
+    Syntax:            gobuster dir -u URL -w WORDLIST [OPTIONS]
+    What it does:      Enumerates hidden web paths, files, and virtual hosts using a dictionary wordlist.
+    Parameters:
+      - dir: Directory and file brute-force mode.
+      - -u: Target base URL (e.g., `http://127.0.0.1`).
+      - -w: Path to wordlist file.
+      - -x: Append file extensions like `php,txt,bak`.
+    Example usage:     gobuster dir -u http://127.0.0.1 -w /usr/share/wordlists/dirb/common.txt
+    Expected output:
+      | /assets (Status: 301)
+      | /login.php (Status: 200)
+    Practical use case: Verify no backup archives or `.git` folders are exposed on staging sites.
+    Common errors:      Wildcard 200 responses require `-b` or `--exclude-length`.
+    Safety precautions: Run strictly against local training labs or authorized applications.
+
+  [Command] sqlmap  (Level: Intermediate)
+    Syntax:            sqlmap -u "URL_WITH_PARAM" [OPTIONS]
+    What it does:      Detects SQL injection flaws in local lab URLs so developers can test and verify prepared statement fixes.
+    Parameters:
+      - -u: Target URL containing a query parameter.
+      - --batch: Non-interactive mode accepting default prompts.
+    Example usage:     sqlmap -u "http://dvwa.local/item?id=1" --batch
+    Expected output:
+      | [+] GET parameter "id" appears to be injectable (Simulated DVWA Lab)
+    Practical use case: Validate SQL injection patches on DVWA or local Express/PHP apps.
+    Common errors:      Missing session cookie causes redirect to login page.
+    Safety precautions: Never test public websites without signed authorization.
+
+--------------------------------------------------------------------------------
+18. PASSWORD SECURITY AND HASHING CONCEPTS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Hashes are one-way cryptographic digests. Weak passwords hashed with unsalted
+MD5/SHA-256 fall rapidly to offline auditing; modern apps require Argon2id or
+bcrypt.
+
+Key Concepts:
+  * Authentication best practices: unique per-user salts, slow KDFs (Argon2id/bcrypt), 14+ char passphrases, and MFA.
+
+  [Command] john  (Level: Intermediate)
+    Syntax:            john [--wordlist=FILE] [--format=FORMAT] HASHFILE
+    What it does:      Offline password strength auditor testing sample hashes against wordlists and rules.
+    Parameters:
+      - --wordlist: Path to candidate password dictionary.
+      - --format: Explicit hash type (e.g., `raw-sha256`, `bcrypt`).
+      - --show: Display already audited hashes from potfile.
+    Example usage:     john --wordlist=demo_words.txt ~/lab_hashes.txt
+    Expected output:
+      | labpass123 (demo_user1)
+    Practical use case: Demonstrate password policy strength in security awareness labs.
+    Common errors:      `No password hashes loaded` if format is auto-detected incorrectly.
+    Safety precautions: Only audit hashes you created for training or hold explicit permission to test.
+
+  [Command] hashcat  (Level: Advanced)
+    Syntax:            hashcat -m MODE -a ATTACK_MODE HASHFILE WORDLIST
+    What it does:      GPU/CPU-accelerated hash auditing and benchmarking tool.
+    Parameters:
+      - -m: Hash mode ID (`0`=MD5, `1400`=SHA256, `3200`=bcrypt).
+      - -a: Attack mode (`0`=Straight dictionary, `3`=Mask).
+      - -b: Run algorithm speed benchmark.
+    Example usage:     hashcat -m 1400 -a 0 ~/sample_sha256.txt demo.txt
+    Expected output:
+      | Status: Cracked (Educational Demo)
+    Practical use case: Measure how many hashes/sec modern hardware computes to justify Argon2id adoption.
+    Common errors:      Wrong `-m` mode number produces `Token length exception`.
+    Safety precautions: Strictly offline authorized/educational hash auditing.
+
+--------------------------------------------------------------------------------
+19. WIRELESS SECURITY CONCEPTS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Learn 802.11 Wi-Fi frames, WPA2 4-way EAPOL handshakes, and why WPA3-SAE +
+strong passphrases prevent offline dictionary attacks.
+
+Key Concepts:
+  * WEP is broken; WPA2-PSK is vulnerable to weak passphrases if handshakes are captured; WPA3-SAE resists offline guessing.
+  * Practice exclusively with offline `.cap` files or your own isolated test router.
+
+  [Command] aircrack-ng  (Level: Intermediate)
+    Syntax:            aircrack-ng -w WORDLIST CAPTURE_FILE.cap
+    What it does:      Verifies WPA/WPA2 passphrase strength offline against a captured 4-way handshake.
+    Parameters:
+      - -w: Wordlist file for offline handshake verification.
+      - CAPTURE_FILE: Sample `.cap` or `.pcap` capture containing an EAPOL handshake.
+    Example usage:     aircrack-ng -w demo.txt ~/sample_lab.cap
+    Expected output:
+      | KEY FOUND! [ LabDemoPass2026 ]
+    Practical use case: Audit your own home/lab Wi-Fi passphrase complexity using sample captures.
+    Common errors:      `0 handshakes` if capture lacks all EAPOL handshake frames.
+    Safety precautions: NEVER capture or deauth third-party Wi-Fi networks; it is illegal.
+
+--------------------------------------------------------------------------------
+20. DIGITAL FORENSICS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Preserve evidence integrity with cryptographic hashes, analyze read-only disk
+images, and reconstruct incident timelines.
+
+Key Concepts:
+  * Golden Rule: Never analyze a live evidence drive directly—create a bit-for-bit image and verify SHA-256 hashes.
+
+  [Command] sha256sum  (Level: Beginner)
+    Syntax:            sha256sum FILE...
+    What it does:      Computes and verifies SHA-256 cryptographic checksums to prove file or disk image integrity.
+    Parameters:
+      - -c: Read SHA-256 sums from a checksum file and verify them.
+    Example usage:     sha256sum ~/kali.txt
+    Expected output:
+      | e3b0c44298fc1c149afbf4c8996fb924...  /home/krishna/kali.txt
+    Practical use case: Maintain forensic chain-of-custody and verify ISO downloads before booting.
+    Common errors:      Mismatched checksum indicates file corruption or tampering.
+    Safety precautions: Read-only cryptographic calculation.
+
+--------------------------------------------------------------------------------
+21. REVERSE ENGINEERING  [Level: Advanced]
+--------------------------------------------------------------------------------
+Inspect compiled ELF/PE binaries statically with `file`, `strings`,
+`objdump`, and decompilers like Ghidra.
+
+Key Concepts:
+  * Static analysis inspects binaries without executing them; dynamic analysis runs them inside isolated debuggers/sandboxes.
+
+  [Command] strings  (Level: Intermediate)
+    Syntax:            strings [OPTIONS] BINARY_FILE
+    What it does:      Extracts printable ASCII/UTF-8 character sequences embedded inside compiled binaries or data files.
+    Parameters:
+      - -n LEN: Minimum string length to print (default 4).
+    Example usage:     strings -n 6 /bin/ls | head -n 5
+    Expected output:
+      | Printable human-readable strings from binary sections.
+    Practical use case: Quickly spot embedded URLs, error messages, or debug symbols in CTF binaries.
+    Common errors:      Prints massive output on large binaries—always pipe to `head` or `grep`.
+    Safety precautions: Static inspection does not execute the binary; still analyze unknown samples in a sandbox.
+
+--------------------------------------------------------------------------------
+22. CRYPTOGRAPHY  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Understand symmetric encryption (AES-256), asymmetric keys (RSA/Ed25519), TLS
+certificates, and encoding (Base64 vs encryption).
+
+Key Concepts:
+  * Encoding (Base64, Hex) is NOT encryption—anyone can decode it without a key.
+  * Hashing (SHA-256) is one-way; encryption (AES-GCM) is reversible with a secret key.
+
+  [Command] openssl  (Level: Intermediate)
+    Syntax:            openssl [dgst|enc|x509|rand] [OPTIONS]
+    What it does:      Swiss-army cryptographic toolkit for generating random keys, inspecting TLS certificates, and computing digests.
+    Parameters:
+      - rand -hex 16: Generate 16 cryptographically secure random bytes in hex.
+      - x509 -in cert.pem -text -noout: Decode and inspect an X.509 TLS certificate.
+    Example usage:     openssl rand -hex 16
+    Expected output:
+      | 9f86d081884c7d659a2feaa0c55ad015
+    Practical use case: Generate secure API secrets, JWT keys, and inspect HTTPS certificate expiration.
+    Common errors:      Using deprecated `MD5` or `ECB` cipher modes.
+    Safety precautions: Keep private `.key` files out of Git repositories.
+
+--------------------------------------------------------------------------------
+23. PYTHON SCRIPTING IN KALI  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Automate parsing, API checks, log analysis, and local security utilities
+cleanly using Python 3 and virtual environments (`venv`).
+
+Key Concepts:
+  * Kali enforces PEP 668 (`externally-managed-environment`): create project `python3 -m venv .venv` instead of global `pip install`.
+
+  [Command] python3  (Level: Beginner)
+    Syntax:            python3 [-m venv DIR | SCRIPT.py]
+    What it does:      Runs Python 3 scripts, interactive REPL, or built-in modules like `venv` and `http.server`.
+    Parameters:
+      - -m venv .venv: Create an isolated virtual environment.
+      - -m http.server 8000: Serve current directory locally on port 8000 for lab file transfers.
+    Example usage:     python3 ~/Scripts/hash_check.py
+    Expected output:
+      | Executes local Python script.
+    Practical use case: Build log parsers, hash verifiers, and local HTTP lab servers.
+    Common errors:      `externally-managed-environment` error when running `pip install` outside a venv.
+    Safety precautions: Never expose `python3 -m http.server` on untrusted public interfaces with sensitive files.
+
+--------------------------------------------------------------------------------
+24. BASH SCRIPTING  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Write repeatable automation scripts with `#!/usr/bin/env bash`, strict mode
+(`set -euo pipefail`), loops, and conditionals.
+
+Key Concepts:
+  * Always quote variables (`"$file"`) to prevent word-splitting bugs on filenames with spaces.
+
+  [Command] bash  (Level: Beginner)
+    Syntax:            bash [OPTIONS] SCRIPT.sh
+    What it does:      Executes Bourne-Again Shell scripts or runs syntax checks before execution.
+    Parameters:
+      - -n: Check script syntax without executing commands.
+      - -x: Trace mode: print each command before running it.
+    Example usage:     bash -n ~/Scripts/recon_demo.sh
+    Expected output:
+      | Exits 0 cleanly if syntax is valid.
+    Practical use case: Debug automation scripts safely before running them.
+    Common errors:      CRLF Windows line endings (`\r\n`) cause `/bin/bash^M: bad interpreter`.
+    Safety precautions: Review third-party scripts line by line before executing.
+
+--------------------------------------------------------------------------------
+25. GIT AND DEVELOPER UTILITIES  [Level: Beginner]
+--------------------------------------------------------------------------------
+Version-control security scripts, notes, and portfolio projects cleanly using
+Git without leaking credentials.
+
+Key Concepts:
+  * Use `.gitignore` for `.env`, private keys, and `.venv/` directories.
+
+  [Command] git  (Level: Beginner)
+    Syntax:            git [status|clone|add|commit|log] [ARGS]
+    What it does:      Distributed version control system for tracking code changes and cloning repositories.
+    Parameters:
+      - status: Show modified, staged, and untracked files.
+      - log --oneline: Compact commit history.
+    Example usage:     git status
+    Expected output:
+      | On branch main
+      | nothing to commit, working tree clean
+    Practical use case: Manage scripts and inspect repositories safely.
+    Common errors:      Committing API tokens or `.env` secrets to public repos.
+    Safety precautions: Audit `git diff` before committing.
+
+--------------------------------------------------------------------------------
+26. COMMON KALI LINUX TOOLS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Quick reference across the 14 flagship Kali tools: Nmap, Wireshark, Metasploit,
+Burp Suite, Nikto, Gobuster, John, Hashcat, Aircrack-ng, Hydra, SQLMap, Ghidra,
+Autopsy, and Maltego.
+
+Key Concepts:
+  * Recon: Nmap, Maltego | Web: Burp Suite, Nikto, Gobuster, SQLMap | Auth: John, Hashcat, Hydra | Traffic/Wireless: Wireshark, Aircrack-ng | Forensics/RE: Autopsy, Ghidra | Validation: Metasploit.
+
+  [Command] kali-help  (Level: Beginner)
+    Syntax:            kali-help [SECTION/TOPIC]
+    What it does:      Displays built-in simulated Kali terminal commands, tool overviews, and handbook shortcuts.
+    Parameters:
+      - TOPIC: Optional keyword to filter handbook commands.
+    Example usage:     kali-help
+    Expected output:
+      | Displays categorized command reference & links to kali.txt.
+    Practical use case: Fast in-terminal cheat sheet inside this Kali desktop simulator.
+    Common errors:      None.
+    Safety precautions: Educational simulator command.
+
+--------------------------------------------------------------------------------
+27. TERMINAL SHORTCUTS  [Level: Beginner]
+--------------------------------------------------------------------------------
+Master keyboard shortcuts to work 3x faster in Zsh, Bash, and XFCE without
+touching the mouse.
+
+Key Concepts:
+  * `Ctrl+C`: Interrupt current command | `Ctrl+L`: Clear screen | `Ctrl+A`/`Ctrl+E`: Start/End of line.
+  * `Ctrl+R`: Reverse-search command history | `Tab`: Autocomplete commands and file paths.
+
+  [Command] history  (Level: Beginner)
+    Syntax:            history [N]
+    What it does:      Lists previously executed terminal commands with line numbers.
+    Parameters:
+      - N: Show only the last N commands.
+    Example usage:     history 10
+    Expected output:
+      | 1  whoami
+      | 2  ls -la
+      | 3  nmap -sV 127.0.0.1
+    Practical use case: Recall complex flags you ran earlier in your lab session.
+    Common errors:      Multi-tab shells may only flush history on exit unless configured.
+    Safety precautions: Never type plaintext passwords directly as CLI arguments—they stay in `.bash_history`.
+
+--------------------------------------------------------------------------------
+28. TROUBLESHOOTING  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Systematic methods for diagnosing network outages, broken APT locks, missing
+PATH entries, and display/permission issues.
+
+Key Concepts:
+  * Check logs first: `/var/log/syslog`, `/var/log/auth.log`, `dmesg`, `journalctl -xe`.
+
+  [Command] tail  (Level: Beginner)
+    Syntax:            tail [OPTIONS] FILE
+    What it does:      Displays the final lines of a file or follows live log updates.
+    Parameters:
+      - -n NUM: Show last NUM lines (default 10).
+      - -f: Follow appended lines in real time.
+    Example usage:     tail -n 15 /var/log/syslog
+    Expected output:
+      | Last 15 timestamped system log entries.
+    Practical use case: Inspect recent service errors or authentication events.
+    Common errors:      Reading `/var/log/auth.log` may require `sudo` on real Linux hosts.
+    Safety precautions: Read-only log viewing.
+
+--------------------------------------------------------------------------------
+29. COMMON ERRORS AND THEIR SOLUTIONS  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Frequent Kali Linux errors and their exact root causes and safe resolutions.
+
+Key Concepts:
+  * `Permission denied`: Missing `sudo` or missing `+x` bit -> inspect with `ls -l`, fix script bit with `chmod +x`.
+  * `Command not found`: Tool not installed or missing from `$PATH` -> run `which <cmd>` or `sudo apt update && sudo apt install <pkg>`.
+  * `Could not get lock /var/lib/dpkg/lock`: Another `apt` process is running -> wait for background updates to finish before killing.
+  * `Temporary failure in name resolution`: Check `/etc/resolv.conf` and gateway connectivity.
+
+  [Command] which  (Level: Beginner)
+    Syntax:            which COMMAND...
+    What it does:      Shows the full path of an executable found in `$PATH`.
+    Parameters:
+      - -a: Print all matching executables in `$PATH`, not just the first.
+    Example usage:     which nmap python3 bash
+    Expected output:
+      | /usr/bin/nmap
+      | /usr/bin/python3
+      | /usr/bin/bash
+    Practical use case: Verify whether a tool is installed and which binary version takes precedence.
+    Common errors:      Returns empty if command is a shell alias or builtin.
+    Safety precautions: Read-only PATH lookup.
+
+--------------------------------------------------------------------------------
+30. ETHICAL HACKING METHODOLOGY  [Level: Intermediate]
+--------------------------------------------------------------------------------
+Professional penetration testing follows a disciplined, repeatable lifecycle
+rather than random tool execution.
+
+Key Concepts:
+  * 1. Pre-Engagement & Scoping: Written Rules of Engagement (RoE), IP/domain allowlist, emergency contacts.
+  * 2. Reconnaissance & Enumeration: Passive OSINT followed by authorized active service discovery.
+  * 3. Vulnerability Analysis & Validation: Identify, verify, and eliminate false positives.
+  * 4. Post-Test Cleanup & Reporting: Document Business Impact, CVSS, PoC, and concrete remediation steps.
+
+  [Command] head  (Level: Beginner)
+    Syntax:            head [OPTIONS] FILE
+    What it does:      Displays the first lines of a file (default 10) for quick inspection.
+    Parameters:
+      - -n NUM: Print the first NUM lines.
+    Example usage:     head -n 12 ~/Documents/pentest-methodology.md
+    Expected output:
+      | Top 12 lines of the methodology document.
+    Practical use case: Preview large reports, CSVs, or wordlists without loading the full file.
+    Common errors:      None under standard usage.
+    Safety precautions: Read-only preview.
+
+--------------------------------------------------------------------------------
+31. LEGAL AND AUTHORIZED TESTING GUIDELINES  [Level: Beginner]
+--------------------------------------------------------------------------------
+Technical skills must always operate inside strict legal, ethical, and
+professional authorization boundaries.
+
+Key Concepts:
+  * Authorization First: Obtain explicit written permission (Statement of Work / RoE) before scanning or testing any asset you do not own.
+  * Laws & Compliance: Unauthorized access violates laws such as India's IT Act (Sec 43/66), US CFAA, and UK Computer Misuse Act.
+  * Safe Practice Environments: Use local VMs (Metasploitable, DVWA, OWASP Juice Shop), TryHackMe, Hack The Box, or PortSwigger Web Security Academy.
+  * Responsible Disclosure: Report discovered flaws through official bug bounty or security.txt channels without exfiltrating user data.
+
+  [Command] cat ~/Documents/safe-lab-targets.txt  (Level: Beginner)
+    Syntax:            cat ~/Documents/safe-lab-targets.txt
+    What it does:      Reads your approved local lab target list before starting practice exercises.
+    Parameters:
+      - FILE: Path to local authorized targets checklist.
+    Example usage:     cat ~/Documents/safe-lab-targets.txt
+    Expected output:
+      | 127.0.0.1 (localhost)
+      | dvwa.local (Isolated Lab)
+      | juice-shop.local (OWASP Training)
+    Practical use case: Verify scope boundaries before running any learning tool.
+    Common errors:      Never add unverified external domains to lab scripts.
+    Safety precautions: Scope discipline protects both learners and organizations.
+
+================================================================================
+End of kali.txt — Ethical Learning & Authorized Security Testing Only.
+================================================================================

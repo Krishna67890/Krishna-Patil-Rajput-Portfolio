@@ -1,0 +1,422 @@
+.kdb-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 11.5px;
+}
+
+.kdb-engines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #1b1b1b;
+}
+
+.kdb-engine-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 6px;
+  background: #1e1e1e;
+  border-radius: 3px;
+}
+
+.kdb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.kdb-engine-row.on .kdb-dot { background: #22c55e; }
+.kdb-engine-row.off .kdb-dot { background: #64748b; }
+
+.kdb-engine-row strong {
+  display: block;
+  font-size: 11px;
+  color: #e5e7eb;
+}
+
+.kdb-engine-row small {
+  display: block;
+  font-size: 10px;
+  color: #9ca3af;
+  line-height: 1.25;
+}
+
+.kdb-block {
+  padding: 6px 8px;
+  border-bottom: 1px solid #1b1b1b;
+}
+
+.kdb-subhdr {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #9ca3af;
+  margin-bottom: 4px;
+}
+
+.kdb-conn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 5px;
+  border-radius: 3px;
+  gap: 4px;
+}
+
+.kdb-conn-row.active {
+  background: rgba(0, 122, 204, 0.22);
+}
+
+.kdb-conn-main {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: #e5e7eb;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kdb-conn-main strong,
+.kdb-conn-main small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kdb-conn-main small {
+  font-size: 10px;
+  color: #9ca3af;
+}
+
+.kdb-conn-btns {
+  display: flex;
+  gap: 2px;
+}
+
+.kdb-conn-btns button {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 1px 4px;
+}
+
+.kdb-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #1b1b1b;
+}
+
+.kdb-actions-row button {
+  flex: 1;
+  background: #0e639c;
+  border: none;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 2px;
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kdb-tree {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kdb-db-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.kdb-db-pills button {
+  background: #1e1e1e;
+  border: 1px solid #3c3c3c;
+  color: #d4d4d4;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.kdb-db-pills button.active {
+  background: #007acc;
+  border-color: #007acc;
+  color: #fff;
+}
+
+.kdb-tree-toggle {
+  background: transparent;
+  border: none;
+  color: #cccccc;
+  text-align: left;
+  font-weight: 600;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+
+.kdb-tree-item {
+  background: transparent;
+  border: none;
+  color: #93c5fd;
+  text-align: left;
+  padding: 3px 12px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.kdb-tree-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.kdb-tree-leaf {
+  padding: 2px 12px;
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.kdb-err-box {
+  margin: 6px;
+  padding: 6px 8px;
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.kdb-muted {
+  padding: 6px 8px;
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.kdb-conn-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.kdb-conn-modal input,
+.kdb-conn-modal select {
+  background: #13161b;
+  border: 1px solid #353b46;
+  color: #f3f4f6;
+  padding: 5px 8px;
+  border-radius: 2px;
+}
+
+.kdb-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Table Data Grid & Schema Visualizer */
+.kdb-grid-pane,
+.kdb-schema-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: #1e1e1e;
+}
+
+.kdb-grid-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #252526;
+  border-bottom: 1px solid #141414;
+  flex-wrap: wrap;
+}
+
+.kdb-grid-bar strong {
+  color: #60a5fa;
+  font-size: 12px;
+  margin-right: auto;
+}
+
+.kdb-grid-bar input {
+  background: #141414;
+  border: 1px solid #3c3c3c;
+  color: #f3f4f6;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 11.5px;
+}
+
+.kdb-grid-bar button {
+  background: #333;
+  border: 1px solid #454545;
+  color: #e5e7eb;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kdb-insert-bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #1a2433;
+  border-bottom: 1px solid #2b3e57;
+}
+
+.kdb-insert-bar input {
+  flex: 1;
+  background: #111;
+  border: 1px solid #3c3c3c;
+  color: #fff;
+  padding: 4px 8px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.kdb-insert-bar button {
+  background: #16a34a;
+  border: none;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.kdb-table-scroll {
+  flex: 1;
+  overflow: auto;
+}
+
+.kdb-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.kdb-table-scroll th,
+.kdb-table-scroll td {
+  border: 1px solid #2d2d2d;
+  padding: 5px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.kdb-table-scroll th {
+  background: #252526;
+  color: #93c5fd;
+  cursor: pointer;
+  position: sticky;
+  top: 0;
+}
+
+.kdb-null { color: #64748b; font-style: italic; }
+
+.kdb-del-row {
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.kdb-empty-cell {
+  text-align: center;
+  color: #8b949e;
+  padding: 18px;
+}
+
+.kdb-grid-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #252526;
+  border-top: 1px solid #141414;
+  font-size: 11px;
+}
+
+.kdb-grid-pager button {
+  background: #333;
+  border: 1px solid #454545;
+  color: #e5e7eb;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.kdb-schema-canvas {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kdb-schema-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kdb-schema-card {
+  min-width: 210px;
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.kdb-sc-title {
+  background: #0e639c;
+  color: #fff;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.kdb-sc-col {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  border-top: 1px solid #2d2d2d;
+  font-size: 11px;
+}
+
+.kdb-sc-col small {
+  color: #9ca3af;
+}
+
+.kdb-fk-list {
+  background: #141820;
+  border: 1px solid #2a3342;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

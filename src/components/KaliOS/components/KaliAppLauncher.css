@@ -1,0 +1,218 @@
+.whisker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3900;
+}
+
+.whisker-menu {
+  position: fixed;
+  top: 30px;
+  left: 4px;
+  width: min(560px, calc(100vw - 8px));
+  height: min(470px, calc(100vh - 42px));
+  background: #1f2329;
+  border: 1px solid #0b0d10;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Cantarell', 'Noto Sans', 'Inter', sans-serif;
+  color: #e5e7eb;
+}
+
+.whisker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #181b20;
+  border-bottom: 1px solid #101216;
+}
+
+.whisker-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.whisker-top-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.whisker-top-actions button {
+  width: 24px;
+  height: 22px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  border-radius: 2px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.whisker-top-actions button:hover {
+  background: #2b313c;
+  color: #ffffff;
+}
+
+.whisker-search-row {
+  padding: 6px 8px;
+  background: #1c2026;
+  border-bottom: 1px solid #2b303a;
+}
+
+.whisker-search-row input {
+  width: 100%;
+  background: #13161b;
+  border: 1px solid #353b46;
+  color: #f3f4f6;
+  padding: 5px 8px;
+  border-radius: 2px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.whisker-search-row input:focus {
+  border-color: #2777ff;
+}
+
+.whisker-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.whisker-apps-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 5px;
+  background: #1a1d23;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.whisker-app-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  color: #e5e7eb;
+  text-align: left;
+  cursor: pointer;
+}
+
+.whisker-app-row:hover {
+  background: #2777ff;
+  color: #ffffff;
+}
+
+.whisker-app-row:hover small {
+  color: #dbeafe;
+}
+
+.whisker-app-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.whisker-app-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.whisker-app-text strong {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.whisker-app-text small {
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+
+.whisker-cats-pane {
+  width: 205px;
+  overflow-y: auto;
+  padding: 5px;
+  background: #22262d;
+  border-right: 1px solid #121519;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.whisker-cats-pane button {
+  background: transparent;
+  border: none;
+  color: #d1d5db;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.whisker-cats-pane button:hover,
+.whisker-cats-pane button.active {
+  background: #2777ff;
+  color: #ffffff;
+}
+
+.whisker-empty {
+  padding: 20px;
+  text-align: center;
+  color: #8b949e;
+  font-size: 12px;
+}
+
+.whisker-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: #181b20;
+  border-top: 1px solid #101216;
+}
+
+.whisker-bottom button {
+  background: #252a33;
+  border: 1px solid #353b46;
+  color: #e5e7eb;
+  padding: 3px 9px;
+  border-radius: 2px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.whisker-bottom button:hover {
+  background: #2f3540;
+}
+
+.whisker-bottom button.exit-link {
+  background: transparent;
+  border-color: transparent;
+  color: #60a5fa;
+}
+
+@media (max-width: 540px) {
+  .whisker-cats-pane {
+    width: 155px;
+  }
+}

@@ -1,0 +1,246 @@
+.kali-fm {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1a1d23;
+  color: #e5e7eb;
+  font-family: 'Cantarell', 'Noto Sans', 'Inter', sans-serif;
+  font-size: 12.5px;
+}
+
+.kali-fm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #22262e;
+  border-bottom: 1px solid #111317;
+}
+
+.kali-fm-nav {
+  display: flex;
+  gap: 3px;
+}
+
+.kali-fm-nav button,
+.kali-fm-actions button {
+  background: #282d36;
+  border: 1px solid #373e4a;
+  color: #e5e7eb;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.kali-fm-nav button:hover:not(:disabled),
+.kali-fm-actions button:hover:not(:disabled) {
+  background: #313743;
+}
+
+.kali-fm-nav button:disabled,
+.kali-fm-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.kali-fm-path {
+  flex: 1;
+  background: #13161b;
+  border: 1px solid #2e343e;
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-family: monospace;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kali-fm-search {
+  width: 140px;
+  background: #13161b;
+  border: 1px solid #2e343e;
+  color: #f3f4f6;
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  outline: none;
+}
+
+.kali-fm-search:focus {
+  border-color: #2777ff;
+}
+
+.kali-fm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 8px;
+  background: #1d2128;
+  border-bottom: 1px solid #111317;
+}
+
+.kali-fm-actions button.danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.kali-fm-actions button.accent {
+  margin-left: auto;
+  background: #1f3352;
+  border-color: #2777ff;
+  color: #dbeafe;
+}
+
+.kali-fm-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #232934;
+  border-bottom: 1px solid #2777ff;
+}
+
+.kali-fm-prompt input {
+  flex: 1;
+  background: #13161b;
+  border: 1px solid #38404d;
+  color: #ffffff;
+  padding: 4px 8px;
+  border-radius: 2px;
+}
+
+.kali-fm-prompt button {
+  background: #2777ff;
+  color: #ffffff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.kali-fm-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.kali-fm-sidebar {
+  width: 155px;
+  background: #171a20;
+  border-right: 1px solid #111317;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.kali-fm-side-title {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #8b949e;
+  padding: 4px 6px;
+}
+
+.kali-fm-sidebar button {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kali-fm-sidebar button.active,
+.kali-fm-sidebar button:hover {
+  background: #2777ff;
+  color: #ffffff;
+}
+
+.kali-fm-grid {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+
+.kali-fm-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 5px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.kali-fm-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.kali-fm-item.selected {
+  background: rgba(39, 119, 255, 0.28);
+  border-color: #2777ff;
+}
+
+.kali-fm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+
+.kali-fm-name {
+  font-size: 11.5px;
+  word-break: break-word;
+  color: #f3f4f6;
+}
+
+.kali-fm-meta {
+  font-size: 10px;
+  color: #8b949e;
+  margin-top: 2px;
+}
+
+.kali-fm-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #8b949e;
+  padding: 30px;
+}
+
+.kali-fm-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: #1d2128;
+  border-top: 1px solid #111317;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+@media (max-width: 600px) {
+  .kali-fm-main {
+    flex-direction: column;
+  }
+  .kali-fm-sidebar {
+    width: 100%;
+    max-height: 92px;
+    border-right: none;
+    border-bottom: 1px solid #111317;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .kali-fm-search { display: none; }
+}

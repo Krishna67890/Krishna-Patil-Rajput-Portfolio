@@ -1,0 +1,204 @@
+.kali-lightdm-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cantarell', 'Noto Sans', 'Inter', sans-serif;
+  color: #eeeeec;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+
+.kali-lightdm-screen.fade-out {
+  opacity: 0;
+}
+
+.kali-lightdm-screen .kali-wallpaper-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.kali-lightdm-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  background: rgba(20, 23, 28, 0.94);
+  border-bottom: 1px solid #0d0f12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.kali-lightdm-host {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e5e7eb;
+}
+
+.kali-lightdm-session {
+  color: #9ca3af;
+  padding-left: 8px;
+  border-left: 1px solid #323741;
+}
+
+.kali-lightdm-clock {
+  color: #f3f4f6;
+  font-weight: 500;
+}
+
+.kali-lightdm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kali-lightdm-actions button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #d1d5db;
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.kali-lightdm-actions button:hover {
+  background: #2b303a;
+  color: #ffffff;
+}
+
+.kali-lightdm-actions button.portfolio-exit {
+  color: #60a5fa;
+}
+
+.kali-lightdm-dialog {
+  position: relative;
+  z-index: 2;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  background: rgba(31, 35, 42, 0.95);
+  border: 1px solid #0c0e12;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 22px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kali-lightdm-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 3px;
+  background: #171a20;
+  border: 1px solid #323844;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.kali-lightdm-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.kali-lightdm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kali-lightdm-field label {
+  font-size: 11.5px;
+  color: #9ca3af;
+}
+
+.kali-lightdm-field input {
+  width: 100%;
+  background: #14171c;
+  border: 1px solid #363c48;
+  color: #f3f4f6;
+  padding: 7px 9px;
+  border-radius: 3px;
+  font-size: 13px;
+  outline: none;
+}
+
+.kali-lightdm-field input:focus {
+  border-color: #2777ff;
+}
+
+.kali-lightdm-passwrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.kali-lightdm-passwrap input {
+  padding-right: 52px;
+}
+
+.kali-lightdm-eye {
+  position: absolute;
+  right: 5px;
+  background: #252a33;
+  border: 1px solid #39404d;
+  color: #d1d5db;
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.kali-lightdm-error {
+  font-size: 11.5px;
+  color: #fca5a5;
+  background: rgba(185, 28, 28, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  padding: 6px 8px;
+  border-radius: 3px;
+}
+
+.kali-lightdm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.kali-lightdm-hint {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.kali-lightdm-login-btn {
+  background: #2777ff;
+  border: 1px solid #1d64dc;
+  color: #ffffff;
+  padding: 6px 18px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kali-lightdm-login-btn:hover:not(:disabled) {
+  background: #3282ff;
+}
+
+@media (max-width: 560px) {
+  .kali-lightdm-session { display: none; }
+}

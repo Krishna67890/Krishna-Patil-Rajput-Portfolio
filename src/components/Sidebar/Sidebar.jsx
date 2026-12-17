@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { usePortfolioVoice } from '../../Hooks/usePortfolioVoice';
 import './Sidebar.css';
 import profileLogo from '../../assets/Krishna logo.jpg';
+import { KaliDragonIcon } from '../KaliOS/components/KaliLogo';
 
-const Sidebar = ({ onOpenJourney, onOpenGame, onOpenTerminal }) => {
+const Sidebar = ({ onOpenJourney, onOpenGame, onOpenTerminal, onOpenKali }) => {
   const { speak } = usePortfolioVoice();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -30,6 +31,7 @@ const Sidebar = ({ onOpenJourney, onOpenGame, onOpenTerminal }) => {
 
   const menuItems = [
     { name: 'Terminal', icon: icons.Terminal(20), action: onOpenTerminal, primary: true },
+    { name: 'Kali Linux', icon: <KaliDragonIcon size={20} color="currentColor" />, action: onOpenKali },
     { name: 'My Journey', icon: icons.Map(20), action: () => { speak("🎓 My Journey & Background"); onOpenJourney(); } },
     { name: 'Projects', icon: icons.Briefcase(20), href: '#projects' },
     { name: 'Game Mode', icon: icons.Gamepad(20), action: onOpenGame },
@@ -72,6 +74,8 @@ const Sidebar = ({ onOpenJourney, onOpenGame, onOpenTerminal }) => {
                   speak("Click to view my professional journey and background details.");
                 } else if (item.name === 'Terminal') {
                   speak("Launch the Command Center terminal.");
+                } else if (item.name === 'Kali Linux') {
+                  speak("Boot into the interactive Kali Linux desktop experience.");
                 } else if (item.name === 'Game Mode') {
                   speak("Enter the interactive arcade mode.");
                 } else if (item.name === 'Projects') {

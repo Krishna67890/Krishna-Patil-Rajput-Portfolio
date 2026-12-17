@@ -8,8 +8,10 @@
   z-index: 1500;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
+  padding: 72px 24px 40px;
+  overflow-y: auto;
   transform: translateX(100%);
   transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -40,6 +42,27 @@
   text-transform: uppercase;
   letter-spacing: 2px;
   transition: all 0.3s ease;
+}
+
+.menu-content a.hamburger-item-with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hamburger-item-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-height: 760px) {
+  .menu-content li {
+    margin: 12px 0;
+  }
+  .menu-content a {
+    font-size: 1.45rem;
+  }
 }
 
 .menu-content a:hover {

@@ -1,0 +1,306 @@
+.kali-tools-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0e131b;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.kali-tools-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #151c28;
+  border-bottom: 1px solid #253042;
+  flex-wrap: wrap;
+}
+
+.kali-tools-banner {
+  display: flex;
+  flex-direction: column;
+}
+
+.kali-tools-banner strong {
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.kali-tools-banner span {
+  font-size: 11px;
+  color: #4ade80;
+}
+
+.kali-tools-topbar input {
+  width: 220px;
+  background: #090d14;
+  border: 1px solid #303d52;
+  color: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.kali-tools-cats {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #111722;
+  border-bottom: 1px solid #212b3b;
+  overflow-x: auto;
+}
+
+.kali-tools-cats button {
+  background: #18202e;
+  border: 1px solid #2a3548;
+  color: #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kali-tools-cats button.active {
+  background: #367bf0;
+  border-color: #367bf0;
+  color: #ffffff;
+}
+
+.kali-tools-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.kali-tools-list {
+  width: 250px;
+  background: #0b0f16;
+  border-right: 1px solid #212b3b;
+  padding: 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kali-tool-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kali-tool-card:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.kali-tool-card.active {
+  background: rgba(54, 123, 240, 0.16);
+  border-color: rgba(54, 123, 240, 0.45);
+}
+
+.kali-tool-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.kali-tool-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.kali-tool-meta strong {
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.kali-tool-meta small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.kali-tool-detail {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kali-tool-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #222c3c;
+}
+
+.kali-tool-hero-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #161d29;
+  border: 1px solid #2c384e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kali-tool-hero h3 {
+  font-size: 1.15rem;
+  color: #f8fafc;
+}
+
+.kali-tool-hero p {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.kali-level-pill {
+  margin-left: auto;
+  background: rgba(54, 123, 240, 0.18);
+  border: 1px solid rgba(54, 123, 240, 0.45);
+  color: #93c5fd;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.kali-tool-section h4 {
+  font-size: 12.5px;
+  color: #60a5fa;
+  margin-bottom: 5px;
+}
+
+.kali-tool-section p,
+.kali-tool-section li {
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.kali-tool-section .purpose {
+  margin-top: 6px;
+}
+
+.kali-tool-section.beginner {
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.kali-tool-section.beginner h4 {
+  color: #4ade80;
+}
+
+.kali-tool-section ul {
+  padding-left: 18px;
+}
+
+.kali-code-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kali-code-list code {
+  background: #080b10;
+  border: 1px solid #222c3c;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #4ade80;
+}
+
+.kali-tool-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kali-tool-actions button {
+  background: #1d2534;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.kali-tool-actions button.primary {
+  background: #367bf0;
+  border-color: #367bf0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .kali-tools-topbar input {
+    width: 100%;
+  }
+  .kali-tools-split {
+    flex-direction: column;
+  }
+  .kali-tools-list {
+    width: 100%;
+    max-height: 150px;
+    border-right: none;
+    border-bottom: 1px solid #212b3b;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .kali-tool-card {
+    min-width: 185px;
+    flex-shrink: 0;
+  }
+  .kali-tool-detail {
+    padding: 12px;
+  }
+}
+
+.kali-sim-output {
+  background: #070a0f;
+  border: 1px solid #263348;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #e2e8f0;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.kali-tool-safety {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fecaca;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .kali-tools-split { flex-direction: column; }
+  .kali-tools-list {
+    width: 100%;
+    max-height: 150px;
+    border-right: none;
+    border-bottom: 1px solid #212b3b;
+  }
+}

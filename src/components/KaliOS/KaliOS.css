@@ -1,0 +1,17 @@
+.kali-os-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #07090d;
+  z-index: 9999;
+  overscroll-behavior: none;
+}
+
+.kali-os-root * {
+  box-sizing: border-box;
+}

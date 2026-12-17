@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, Suspense, lazy, useCallback } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
@@ -24,7 +24,9 @@ import SpotifyPopup from './components/Header/SpotifyPopup';
 import useGsapAnimations from "./Hooks/useGsapAnimations";
 import './App.css';
 
-function App() {
+const KaliOS = lazy(() => import('./components/KaliOS/KaliOS'));
+
+function PortfolioView({ onOpenKali }) {
   const appRef = useRef(null);
   const progressBarRef = useRef(null);
   const [isJourneyOpen, setIsJourneyOpen] = useState(false);
@@ -81,6 +83,7 @@ function App() {
         onOpenJourney={() => setIsJourneyOpen(true)}
         onOpenGame={() => setIsGameOpen(true)}
         onOpenTerminal={() => setIsTerminalOpen(true)}
+        onOpenKali={onOpenKali}
       />
 
       <Terminal isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} />
@@ -92,6 +95,7 @@ function App() {
         onOpenJourney={() => setIsJourneyOpen(true)}
         onOpenGame={() => setIsGameOpen(true)}
         onOpenTerminal={() => setIsTerminalOpen(true)}
+        onOpenKali={onOpenKali}
         onOpenSpotify={() => setIsSpotifyOpen(true)}
         isSpotifyOpen={isSpotifyOpen}
         setIsSpotifyOpen={setIsSpotifyOpen}
@@ -117,6 +121,44 @@ function App() {
       <Footer />
     </div>
   );
+}
+
+function App() {
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname || '/');
+
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPath(window.location.pathname || '/');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((path) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setCurrentPath(path);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const isKaliRoute = currentPath.replace(/\/+$/, '') === '/kali';
+
+  if (isKaliRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div style={{ position: 'fixed', inset: 0, background: '#07090d', color: '#93c5fd', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'monospace' }}>
+            Initializing Kali Linux Desktop Simulator...
+          </div>
+        }
+      >
+        <KaliOS onExit={() => navigate('/')} />
+      </Suspense>
+    );
+  }
+
+  return <PortfolioView onOpenKali={() => navigate('/kali')} />;
 }
 
 export default App;

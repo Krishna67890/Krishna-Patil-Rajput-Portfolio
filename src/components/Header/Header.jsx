@@ -5,8 +5,9 @@ import './Header.css';
 import resumePdf from '../../assets/Krishna Patil resume_1.pdf';
 import profileLogo from '../../assets/Krishna logo.jpg';
 import SpotifyPopup from './SpotifyPopup';
+import { KaliDragonIcon } from '../KaliOS/components/KaliLogo';
 
-const Header = ({ onOpenJourney, onOpenGame, onOpenTerminal, onOpenSpotify, isSpotifyOpen, setIsSpotifyOpen, searchQuery, setSearchQuery }) => {
+const Header = ({ onOpenJourney, onOpenGame, onOpenTerminal, onOpenKali, onOpenSpotify, isSpotifyOpen, setIsSpotifyOpen, searchQuery, setSearchQuery }) => {
   const { speak } = usePortfolioVoice();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -44,11 +45,22 @@ const Header = ({ onOpenJourney, onOpenGame, onOpenTerminal, onOpenSpotify, isSp
     { name: 'Games', href: '#games', desc: "Play my interactive games." },
     { name: 'My Journey', action: onOpenJourney, desc: "Read about my professional path." },
     { name: 'Terminal', action: onOpenTerminal, desc: "Launch the KPR developer terminal." },
-    { name: 'Game Mode', action: onOpenGame, desc: "Enter the arcade experience." }
+    { name: 'Game Mode', action: onOpenGame, desc: "Enter the arcade experience." },
+    {
+      name: 'Kali',
+      href: '/kali',
+      action: onOpenKali,
+      icon: <KaliDragonIcon size={26} color="currentColor" />,
+      desc: "Boot into the interactive Kali Linux desktop experience."
+    }
   ];
 
   const handleProjectSelect = (e) => {
     const targetId = e.target.value;
+    if (targetId === '/kali') {
+      if (onOpenKali) onOpenKali();
+      return;
+    }
     if (targetId) {
       const element = document.querySelector(targetId);
       if (element) {
@@ -113,6 +125,20 @@ const Header = ({ onOpenJourney, onOpenGame, onOpenTerminal, onOpenSpotify, isSp
               ))}
               <li>
                 <a
+                  href="/kali"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onOpenKali) onOpenKali();
+                  }}
+                  onMouseEnter={() => speak("Enter the interactive Kali Linux desktop experience.")}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                >
+                  <KaliDragonIcon size={15} color="currentColor" />
+                  <span>Kali</span>
+                </a>
+              </li>
+              <li>
+                <a
                   href={resumePdf}
                   download="Krishna_Patil_Resume.pdf"
                   className="resume-btn"
@@ -133,6 +159,7 @@ const Header = ({ onOpenJourney, onOpenGame, onOpenTerminal, onOpenSpotify, isSp
               <option value="#ai-projects">AI Projects</option>
               <option value="#skills">Skills</option>
               <option value="#contact">Contact</option>
+              <option value="/kali">Kali Linux OS</option>
             </select>
           </div>
 
