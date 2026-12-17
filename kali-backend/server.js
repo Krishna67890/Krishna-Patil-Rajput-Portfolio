@@ -401,18 +401,26 @@ const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
 
   if (parsedUrl.pathname.startsWith('/novnc') || parsedUrl.pathname === '/vnc.html' || parsedUrl.pathname.startsWith('/app/') || parsedUrl.pathname.startsWith('/core/') || parsedUrl.pathname.startsWith('/include/')) {
+    let targetPath = req.url;
+    if (targetPath.startsWith('/novnc')) {
+      targetPath = targetPath.replace(/^\/novnc/, '') || '/vnc.html';
+    }
     const httpProxy = require('http');
     const proxyReq = httpProxy.request({
       hostname: '127.0.0.1',
       port: 6080,
-      path: req.url,
+      path: targetPath,
       method: req.method,
       headers: req.headers,
     }, (proxyRes) => {
+      if (proxyRes.statusCode === 404) {
+        auditLog(`NOVNC_404 path=${req.url} target=${targetPath}`);
+      }
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res, { end: true });
     });
-    proxyReq.on('error', () => {
+    proxyReq.on('error', (err) => {
+      auditLog(`NOVNC_PROXY_ERR path=${req.url} msg=${err.message}`);
       res.writeHead(502);
       res.end('noVNC gateway unavailable');
     });
