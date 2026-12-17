@@ -122,16 +122,11 @@ const Certificates = ({ searchQuery }) => {
                     <h4>{certificatesData[selectedCertIndex].title}</h4>
                     <p>Official high-resolution document verified by {certificatesData[selectedCertIndex].issuer}</p>
                     <div className="modal-actions-container">
-                      <a
-                        href={certificatesData[selectedCertIndex].file}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
                         className="pdf-open-btn primary"
+                        onClick={(e) => handleDownload(e, certificatesData[selectedCertIndex])}
                       >
-                         🚀 Open in Viewer
-                      </a>
-                      <button className="pdf-open-btn secondary" onClick={(e) => handleDownload(e, certificatesData[selectedCertIndex])}>
-                         📥 Save Offline
+                         ➕ Add Certificate
                       </button>
                     </div>
                   </div>
