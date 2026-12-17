@@ -99,9 +99,7 @@ const Certificates = ({ searchQuery }) => {
           <div className="cert-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="cert-modal-header">
               <div className="cert-modal-controls">
-                {certificatesData[selectedCertIndex].type !== 'pdf' && (
-                  <button className="cert-control-btn" onClick={() => setRotation(r => (r + 90) % 360)}>🔄 Rotate</button>
-                )}
+                <button className="cert-control-btn" onClick={() => setRotation(r => (r + 90) % 360)}>🔄 Rotate</button>
               </div>
               <button className="cert-modal-close" onClick={closeGallery}>✕</button>
             </div>
@@ -109,15 +107,7 @@ const Certificates = ({ searchQuery }) => {
             <div className="cert-modal-body">
               <button className="cert-nav-btn prev" onClick={() => navigate('prev')}>❮</button>
               <div className="cert-image-display">
-                {certificatesData[selectedCertIndex].type === 'pdf' ? (
-                  <div className="pdf-preview-box advanced">
-                    <div className="pdf-icon-floating">📄</div>
-                    <h4>{certificatesData[selectedCertIndex].title}</h4>
-                    <p>Official high-resolution document verified by {certificatesData[selectedCertIndex].issuer}</p>
-                  </div>
-                ) : (
-                  <img src={certificatesData[selectedCertIndex].image} alt="" className="modal-cert-img" style={{ transform: `rotate(${rotation}deg) scale(${certificatesData[selectedCertIndex].initialScale || 1})` }} />
-                )}
+                <img src={certificatesData[selectedCertIndex].image} alt={certificatesData[selectedCertIndex].title} className="modal-cert-img" style={{ transform: `rotate(${rotation}deg) scale(${certificatesData[selectedCertIndex].initialScale || 1})` }} />
               </div>
               <button className="cert-nav-btn next" onClick={() => navigate('next')}>❯</button>
             </div>
