@@ -67,7 +67,7 @@ const LEGACY_STATIC_TOKEN = process.env.KALI_WS_AUTH_TOKEN || '';
 
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
-  'http://localhost:3000,http://127.0.0.1:3000,https://krishna-patil-rajput.vercel.app'
+  'http://localhost:3000,http://127.0.0.1:3000,https://krishna-patil-rajput.vercel.app,https://krishna-patil-rajput-portfolio.onrender.com'
 )
   .split(',')
   .map((s) => s.trim())
@@ -140,6 +140,7 @@ function extractRequestToken(req, parsedUrl) {
 function isOriginAllowed(origin = '') {
   if (!origin) return true;
   if (ALLOWED_ORIGINS.includes('*') || ALLOWED_ORIGINS.includes(origin)) return true;
+  if (origin.endsWith('.vercel.app') || origin.endsWith('.onrender.com')) return true;
   if ((HOST === '127.0.0.1' || HOST === 'localhost') && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin)) {
     return true;
   }
@@ -399,6 +400,26 @@ const server = http.createServer(async (req, res) => {
 
   const parsedUrl = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
 
+  if (parsedUrl.pathname.startsWith('/novnc') || parsedUrl.pathname === '/vnc.html' || parsedUrl.pathname.startsWith('/app/') || parsedUrl.pathname.startsWith('/core/') || parsedUrl.pathname.startsWith('/include/')) {
+    const httpProxy = require('http');
+    const proxyReq = httpProxy.request({
+      hostname: '127.0.0.1',
+      port: 6080,
+      path: req.url,
+      method: req.method,
+      headers: req.headers,
+    }, (proxyRes) => {
+      res.writeHead(proxyRes.statusCode, proxyRes.headers);
+      proxyRes.pipe(res, { end: true });
+    });
+    proxyReq.on('error', () => {
+      res.writeHead(502);
+      res.end('noVNC gateway unavailable');
+    });
+    req.pipe(proxyReq, { end: true });
+    return;
+  }
+
   if (parsedUrl.pathname === '/health') {
     return sendJson(res, 200, { ok: true, service: 'kali-pty-java-db-gateway', platform: process.platform });
   }
@@ -568,6 +589,27 @@ server.on('upgrade', (req, socket, head) => {
   }
 
   const parsed = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
+  if (parsed.pathname === '/websockify' || parsed.pathname.startsWith('/websockify')) {
+    const net = require('net');
+    const targetSocket = net.connect(6080, '127.0.0.1', () => {
+      let reqLine = `${req.method} ${req.url} HTTP/1.1\r\n`;
+      for (let i = 0; i < req.rawHeaders.length; i += 2) {
+        reqLine += `${req.rawHeaders[i]}: ${req.rawHeaders[i+1]}\r\n`;
+      }
+      reqLine += '\r\n';
+      targetSocket.write(reqLine);
+      if (head && head.length > 0) {
+        targetSocket.write(head);
+      }
+      socket.pipe(targetSocket);
+      targetSocket.pipe(socket);
+    });
+    targetSocket.on('error', () => {
+      socket.destroy();
+    });
+    return;
+  }
+
   if (parsed.pathname !== '/ws/terminal') {
     socket.write('HTTP/1.1 404 Not Found\r\n\r\n');
     socket.destroy();

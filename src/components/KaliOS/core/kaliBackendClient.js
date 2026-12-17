@@ -75,7 +75,7 @@ export function getDefaultBackendUrl() {
   ) {
     return 'http://127.0.0.1:8080';
   }
-  return '';
+  return 'https://krishna-patil-rajput-portfolio.onrender.com';
 }
 
 export function loadBackendUrl() {
