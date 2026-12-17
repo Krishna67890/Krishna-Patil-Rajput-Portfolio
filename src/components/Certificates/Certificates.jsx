@@ -81,8 +81,7 @@ const Certificates = ({ searchQuery }) => {
                   }}
                 />
                 <div className="card-actions">
-                  <button className="action-btn view-btn">🔍 View</button>
-                  <button className="action-btn download-btn" onClick={(e) => handleDownload(e, cert)}>📥 Save</button>
+                  <button className="action-btn download-btn" onClick={(e) => handleDownload(e, cert)}>➕ Add Certificate</button>
                 </div>
               </div>
               <div className="certificate-info">
@@ -107,7 +106,7 @@ const Certificates = ({ searchQuery }) => {
                   <button className="cert-control-btn" onClick={() => setRotation(r => (r + 90) % 360)}>🔄 Rotate</button>
                 )}
                 <button className="cert-control-btn download-highlight" onClick={(e) => handleDownload(e, certificatesData[selectedCertIndex])}>
-                   📥 Download Now
+                   ➕ Add Certificate
                 </button>
               </div>
               <button className="cert-modal-close" onClick={closeGallery}>✕</button>
