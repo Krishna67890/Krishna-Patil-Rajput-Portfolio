@@ -670,8 +670,6 @@ server.on('upgrade', (req, socket, head) => {
     });
     return;
   }
-    return;
-  }
 
   if (parsed.pathname !== '/ws/terminal') {
     socket.write('HTTP/1.1 404 Not Found\r\n\r\n');
