@@ -2,7 +2,7 @@ FROM kalilinux/kali-rolling
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install XFCE, Firefox ESR, noVNC, Core Linux utilities, Python, Node.js, Git, GCC/G++, PostgreSQL, SQLite, OpenJDK 21, and netcat
+# Install XFCE, Firefox ESR, noVNC, robust icon themes, gdk-pixbuf loaders, D-Bus, pm-utils, and OpenJDK 21
 RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     passwd \
@@ -40,6 +40,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     websockify \
     openjdk-21-jdk \
     netcat-openbsd \
+    adwaita-icon-theme \
+    hicolor-icon-theme \
+    libgdk-pixbuf2.0-bin \
+    librsvg2-common \
+    shared-mime-info \
+    pm-utils \
+    dbus-x11 \
+    desktop-base \
     && rm -rf /var/lib/apt/lists/*
 
 # Configure JAVA_HOME and add to PATH

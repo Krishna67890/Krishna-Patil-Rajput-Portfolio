@@ -461,7 +461,32 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (parsedUrl.pathname === '/health') {
-    return sendJson(res, 200, { ok: true, service: 'kali-pty-java-db-gateway', platform: process.platform });
+    let x11vncRunning = false;
+    let websockifyRunning = false;
+    let xvfbRunning = false;
+    try {
+      const psOut = execSync('pgrep -x Xvfb || true', { encoding: 'utf8' }).trim();
+      xvfbRunning = Boolean(psOut);
+    } catch {}
+    try {
+      const psOut = execSync('pgrep -x x11vnc || true', { encoding: 'utf8' }).trim();
+      x11vncRunning = Boolean(psOut);
+    } catch {}
+    try {
+      const psOut = execSync('pgrep -f websockify || true', { encoding: 'utf8' }).trim();
+      websockifyRunning = Boolean(psOut);
+    } catch {}
+
+    return sendJson(res, 200, {
+      ok: true,
+      service: 'kali-pty-java-db-gateway',
+      platform: process.platform,
+      desktop: {
+        xvfbRunning,
+        x11vncRunning,
+        websockifyRunning,
+      },
+    });
   }
 
   // 1. Obtain short-lived HMAC session token

@@ -1,46 +1,77 @@
 #!/bin/bash
 set -e
 
-echo "[Startup] Starting PostgreSQL service..."
+echo "[Startup] [1/6] Starting PostgreSQL service..."
 service postgresql start || true
 
-echo "[Startup] Starting Xvfb virtual frame buffer on display :1..."
+echo "[Startup] [2/6] Starting system D-Bus daemon..."
+service dbus start || dbus-daemon --system --fork || true
+
+if [ ! -f /usr/bin/pm-is-supported ]; then
+  echo -e '#!/bin/sh\nexit 1' > /usr/bin/pm-is-supported
+  chmod +x /usr/bin/pm-is-supported
+fi
+
+gdk-pixbuf-query-loaders --update-cache || true
+
+echo "[Startup] [3/6] Starting Xvfb virtual frame buffer on display :1..."
 Xvfb :1 -screen 0 1366x768x24 &
 sleep 2
+echo "[Startup] -> Xvfb started on DISPLAY=:1."
 
-echo "[Startup] Starting XFCE desktop session as user 'krishna'..."
-DISPLAY=:1 su - krishna -c 'export DISPLAY=:1; startxfce4 &'
-sleep 3
+su - krishna -c '
+  export DISPLAY=:1
+  export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
+  mkdir -p $XDG_RUNTIME_DIR
+  chmod 700 $XDG_RUNTIME_DIR
 
-echo "[Startup] Starting x11vnc server on display :1 (listening on 127.0.0.1:5900)..."
+  mkdir -p ~/.config/xfce4/xfconf/xfce-perchannel-xml
+  cat << '\''EOF'\'' > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="IconThemeName" type="string" value="Adwaita"/>
+    <property name="ThemeName" type="string" value="Default"/>
+  </property>
+</channel>
+EOF
+'
+
+echo "[Startup] [4/6] Starting XFCE desktop session (xfwm4, xfce4-panel, xfdesktop) on display :1..."
+DISPLAY=:1 su - krishna -c '
+  export DISPLAY=:1
+  export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
+  eval $(dbus-launch --sh-syntax)
+  startxfce4 &
+'
+sleep 4
+echo "[Startup] -> XFCE session started (Window Manager xfwm4 & XFCE panel running)."
+
+echo "[Startup] [5/6] Starting x11vnc server on display :1 (listening on 127.0.0.1:5900)..."
 x11vnc -display :1 -nopw -listen 127.0.0.1 -forever -shared -bg
 sleep 2
 
 # Verify VNC port 5900 readiness
-echo "[Startup] Verifying internal VNC port 5900..."
 for i in {1..10}; do
   if (echo > /dev/tcp/127.0.0.1/5900) 2>/dev/null || nc -z 127.0.0.1 5900 2>/dev/null; then
-    echo "[Startup] VNC server is listening on port 5900 successfully."
+    echo "[Startup] -> x11vnc listening on 127.0.0.1:5900 verified successfully."
     break
   fi
-  echo "[Startup] Waiting for VNC server on port 5900... ($i/10)"
   sleep 1
 done
 
-echo "[Startup] Starting websockify web & WebSocket server on port 6080 -> 127.0.0.1:5900..."
+echo "[Startup] [6/6] Starting websockify web & WebSocket server on port 6080 -> 127.0.0.1:5900..."
 websockify --web=/usr/share/novnc/ 6080 127.0.0.1:5900 &
 sleep 2
 
 # Verify websockify port 6080 readiness
-echo "[Startup] Verifying internal websockify port 6080..."
 for i in {1..10}; do
   if (echo > /dev/tcp/127.0.0.1/6080) 2>/dev/null || nc -z 127.0.0.1 6080 2>/dev/null; then
-    echo "[Startup] Websockify is listening on port 6080 successfully."
+    echo "[Startup] -> websockify listening on port 6080 verified successfully."
     break
   fi
-  echo "[Startup] Waiting for websockify on port 6080... ($i/10)"
   sleep 1
 done
 
-echo "[Startup] Starting Kali PTY & Java Gateway & noVNC proxy server..."
+echo "[Startup] [Ready] Starting Express/HTTP backend gateway on 0.0.0.0:$PORT..."
 exec node /opt/kali-pty/server.js
