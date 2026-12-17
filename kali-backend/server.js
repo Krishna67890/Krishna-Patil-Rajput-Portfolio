@@ -401,63 +401,65 @@ const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
 
   if (parsedUrl.pathname.startsWith('/novnc') || parsedUrl.pathname === '/vnc.html' || parsedUrl.pathname.startsWith('/app/') || parsedUrl.pathname.startsWith('/core/') || parsedUrl.pathname.startsWith('/include/')) {
-    let targetPath = req.url;
-    if (targetPath.startsWith('/novnc')) {
-      targetPath = targetPath.replace(/^\/novnc/, '') || '/vnc.html';
+    let relPath = parsedUrl.pathname;
+    if (relPath.startsWith('/novnc')) {
+      relPath = relPath.replace(/^\/novnc/, '') || '/vnc.html';
     }
-    const httpProxy = require('http');
-    const proxyReq = httpProxy.request({
-      hostname: '127.0.0.1',
-      port: 6080,
-      path: targetPath,
-      method: req.method,
-      headers: req.headers,
-    }, (proxyRes) => {
-      if (proxyRes.statusCode === 404) {
-        auditLog(`NOVNC_404 path=${req.url} target=${targetPath}`);
-      }
-
-      if (targetPath.includes('vnc.html') && proxyRes.headers['content-type'] && proxyRes.headers['content-type'].includes('text/html')) {
-        let body = '';
-        proxyRes.on('data', chunk => { body += chunk; });
-        proxyRes.on('end', () => {
-          const configInjection = `
-            <script>
-              try {
-                localStorage.removeItem('noVNC_host');
-                localStorage.removeItem('noVNC_port');
-                localStorage.removeItem('noVNC_path');
-                localStorage.removeItem('noVNC_encrypt');
-                localStorage.setItem('noVNC_host', window.location.hostname);
-                localStorage.setItem('noVNC_port', window.location.port || (window.location.protocol === 'https:' ? '443' : '80'));
-                localStorage.setItem('noVNC_path', 'websockify');
-                localStorage.setItem('noVNC_encrypt', window.location.protocol === 'https:' ? '1' : '0');
-              } catch(e) {}
-            </script>
-          `;
-          if (body.includes('</body>')) {
-            body = body.replace('</body>', configInjection + '</body>');
-          } else {
-            body += configInjection;
-          }
-          const headers = { ...proxyRes.headers };
-          headers['content-length'] = Buffer.byteLength(body);
-          res.writeHead(proxyRes.statusCode, headers);
-          res.end(body);
-        });
+    const fs = require('fs');
+    const path = require('path');
+    const novncRoot = '/usr/share/novnc';
+    let safePath = path.join(novncRoot, relPath);
+    if (!fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
+      safePath = path.join(novncRoot, 'vnc.html');
+    }
+    try {
+      let content = fs.readFileSync(safePath);
+      if (safePath.endsWith('vnc.html')) {
+        let htmlStr = content.toString('utf8');
+        const configInjection = `
+          <script>
+            try {
+              localStorage.removeItem('noVNC_host');
+              localStorage.removeItem('noVNC_port');
+              localStorage.removeItem('noVNC_path');
+              localStorage.removeItem('noVNC_encrypt');
+              localStorage.setItem('noVNC_host', window.location.hostname);
+              localStorage.setItem('noVNC_port', window.location.port || (window.location.protocol === 'https:' ? '443' : '80'));
+              localStorage.setItem('noVNC_path', 'websockify');
+              localStorage.setItem('noVNC_encrypt', window.location.protocol === 'https:' ? '1' : '0');
+            } catch(e) {}
+          </script>
+        `;
+        if (htmlStr.includes('</body>')) {
+          htmlStr = htmlStr.replace('</body>', configInjection + '</body>');
+        } else {
+          htmlStr += configInjection;
+        }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(htmlStr);
         return;
       }
-
-      res.writeHead(proxyRes.statusCode, proxyRes.headers);
-      proxyRes.pipe(res, { end: true });
-    });
-    proxyReq.on('error', (err) => {
-      auditLog(`NOVNC_PROXY_ERR path=${req.url} msg=${err.message}`);
-      res.writeHead(502);
-      res.end('noVNC gateway unavailable');
-    });
-    req.pipe(proxyReq, { end: true });
-    return;
+      const ext = path.extname(safePath);
+      const mimeTypes = {
+        '.html': 'text/html',
+        '.js': 'application/javascript',
+        '.css': 'text/css',
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.svg': 'image/svg+xml',
+        '.ico': 'image/x-icon',
+        '.woff': 'font/woff',
+        '.woff2': 'font/woff2',
+      };
+      res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+      res.end(content);
+      return;
+    } catch (err) {
+      auditLog(`NOVNC_FILE_ERR path=${relPath} msg=${err.message}`);
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end(`File not found: ${relPath}`);
+      return;
+    }
   }
 
   if (parsedUrl.pathname === '/health') {
