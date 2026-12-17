@@ -80,9 +80,6 @@ const Certificates = ({ searchQuery }) => {
                     transform: `${cert.initialRotation ? `rotate(${cert.initialRotation}deg)` : ''} ${cert.initialScale ? `scale(${cert.initialScale})` : ''}`.trim() || 'none'
                   }}
                 />
-                <div className="card-actions">
-                  <button className="action-btn download-btn" onClick={(e) => handleDownload(e, cert)}>➕ Add Certificate</button>
-                </div>
               </div>
               <div className="certificate-info">
                 <span className="issuer">{cert.issuer}</span>
@@ -105,9 +102,6 @@ const Certificates = ({ searchQuery }) => {
                 {certificatesData[selectedCertIndex].type !== 'pdf' && (
                   <button className="cert-control-btn" onClick={() => setRotation(r => (r + 90) % 360)}>🔄 Rotate</button>
                 )}
-                <button className="cert-control-btn download-highlight" onClick={(e) => handleDownload(e, certificatesData[selectedCertIndex])}>
-                   ➕ Add Certificate
-                </button>
               </div>
               <button className="cert-modal-close" onClick={closeGallery}>✕</button>
             </div>
@@ -120,14 +114,6 @@ const Certificates = ({ searchQuery }) => {
                     <div className="pdf-icon-floating">📄</div>
                     <h4>{certificatesData[selectedCertIndex].title}</h4>
                     <p>Official high-resolution document verified by {certificatesData[selectedCertIndex].issuer}</p>
-                    <div className="modal-actions-container">
-                      <button
-                        className="pdf-open-btn primary"
-                        onClick={(e) => handleDownload(e, certificatesData[selectedCertIndex])}
-                      >
-                         ➕ Add Certificate
-                      </button>
-                    </div>
                   </div>
                 ) : (
                   <img src={certificatesData[selectedCertIndex].image} alt="" className="modal-cert-img" style={{ transform: `rotate(${rotation}deg) scale(${certificatesData[selectedCertIndex].initialScale || 1})` }} />
