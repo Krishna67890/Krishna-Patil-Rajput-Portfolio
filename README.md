@@ -7,8 +7,12 @@
 
   <!-- ================= HERO BANNER ================= -->
   <a href="https://github.com/Krishna67890">
-    <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:3B82F6,100:8B5CF6&height=320&section=header&text=KRISHNA%20PATIL%20RAJPUT&fontSize=50&fontColor=FFFFFF&animation=twinkling&fontAlignY=36&desc=3rd%20Year%20IT%20Engineer%20%E2%80%A2%20AI%20Robotics%20%26%20Full-Stack%20%E2%80%A2%20Indie%20Game%20Dev&descAlignY=60&descAlign=50" width="100%" alt="Hero Header" />
-  </a>
+  <img
+    src="src/assets/kali.gif"
+    width="100%"
+    alt="Krishna Patil Rajput - Kali Linux Desktop"
+  />
+</a>
 
   <!-- ================= TYPING ANIMATION ================= -->
   <p align="center">
