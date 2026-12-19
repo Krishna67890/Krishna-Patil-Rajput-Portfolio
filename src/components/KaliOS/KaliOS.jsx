@@ -3,6 +3,7 @@ import KaliBootScreen from './components/KaliBootScreen';
 import KaliLoginScreen from './components/KaliLoginScreen';
 import KaliDesktop from './components/KaliDesktop';
 import KaliPowerScreen from './components/KaliPowerScreen';
+import { checkBackendHealth } from './core/kaliBackendClient';
 import './KaliOS.css';
 
 const KaliOS = ({ onExit }) => {
@@ -14,6 +15,9 @@ const KaliOS = ({ onExit }) => {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = 'Kali Linux Desktop | Krishna Patil Rajput';
+
+    // Pre-flight backend health check in background during boot phase (safe prefetch without mounting heavy desktop UI)
+    checkBackendHealth().catch(() => {});
 
     const onFsChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));

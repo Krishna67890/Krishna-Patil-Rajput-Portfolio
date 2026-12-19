@@ -157,7 +157,18 @@ export async function executeWithSandboxRunner({
       };
     }
 
-    const session = loadBackendSession();
+    let session = loadBackendSession();
+    if (!session?.token) {
+      try {
+        const authBase = separateJava || base;
+        const resp = await fetch(`${authBase}/api/auth/sandbox-token`, { method: 'POST' });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok && data.token) {
+          session = { token: data.token, username: data.username || 'krishna', expiresAt: data.expiresAt };
+          saveBackendSession(session);
+        }
+      } catch {}
+    }
     if (!session?.token) {
       return {
         ok: false,
