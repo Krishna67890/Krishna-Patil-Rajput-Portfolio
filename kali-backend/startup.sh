@@ -12,7 +12,11 @@ if [ ! -f /usr/bin/pm-is-supported ]; then
   chmod +x /usr/bin/pm-is-supported
 fi
 
-gdk-pixbuf-query-loaders --update-cache || true
+if [ -x /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders ]; then
+  /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders --update-cache || true
+elif command -v gdk-pixbuf-query-loaders &>/dev/null; then
+  gdk-pixbuf-query-loaders --update-cache || true
+fi
 
 echo "[Startup] [3/6] Starting Xvfb virtual frame buffer on display :1..."
 Xvfb :1 -screen 0 1366x768x24 &
@@ -22,10 +26,16 @@ echo "[Startup] -> Xvfb started on DISPLAY=:1."
 su - krishna -c '
   export DISPLAY=:1
   export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
+  export GLYCIN_SANDBOX=0
+  export GDK_BACKEND=x11
+  export NO_AT_BRIDGE=1
+  export GTK_MODULES=gail,atk-bridge
+
   mkdir -p $XDG_RUNTIME_DIR
   chmod 700 $XDG_RUNTIME_DIR
 
   mkdir -p ~/.config/xfce4/xfconf/xfce-perchannel-xml
+
   cat << '\''EOF'\'' > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
@@ -35,12 +45,25 @@ su - krishna -c '
   </property>
 </channel>
 EOF
+
+  cat << '\''EOF'\'' > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="false"/>
+  </property>
+</channel>
+EOF
 '
 
 echo "[Startup] [4/6] Starting XFCE desktop session (xfwm4, xfce4-panel, xfdesktop) on display :1..."
 DISPLAY=:1 su - krishna -c '
   export DISPLAY=:1
   export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
+  export GLYCIN_SANDBOX=0
+  export GDK_BACKEND=x11
+  export NO_AT_BRIDGE=1
+  export GTK_MODULES=gail,atk-bridge
   eval $(dbus-launch --sh-syntax)
   startxfce4 &
 '

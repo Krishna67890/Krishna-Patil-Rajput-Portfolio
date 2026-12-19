@@ -50,6 +50,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     desktop-base \
     && rm -rf /var/lib/apt/lists/*
 
+# Generate GDK Pixbuf loader cache for SVG and image support
+RUN if [ -x /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders ]; then \
+      /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders --update-cache; \
+    fi
+
 # Configure JAVA_HOME and add to PATH
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
