@@ -2,7 +2,7 @@ FROM kalilinux/kali-rolling
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install XFCE, Firefox ESR, noVNC, robust icon themes, gdk-pixbuf loaders, D-Bus, pm-utils, and OpenJDK 21
+# Install XFCE, Firefox ESR, noVNC, robust icon themes, gdk-pixbuf loaders, D-Bus, pm-utils, X11 utilities, and OpenJDK 21
 RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     passwd \
@@ -48,6 +48,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     pm-utils \
     dbus-x11 \
     desktop-base \
+    x11-utils \
+    xauth \
     && rm -rf /var/lib/apt/lists/*
 
 # Generate GDK Pixbuf loader cache for SVG and image support

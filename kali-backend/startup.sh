@@ -19,10 +19,11 @@ elif command -v gdk-pixbuf-query-loaders &>/dev/null; then
 fi
 
 echo "[Startup] [3/6] Starting Xvfb virtual frame buffer on display :1..."
-Xvfb :1 -screen 0 1366x768x24 &
+Xvfb :1 -screen 0 1366x768x24 +extension RANDR +extension RENDER &
 sleep 2
 echo "[Startup] -> Xvfb started on DISPLAY=:1."
 
+# Configure krishna user environment and XFCE xfconf settings
 su - krishna -c '
   export DISPLAY=:1
   export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
@@ -36,6 +37,7 @@ su - krishna -c '
 
   mkdir -p ~/.config/xfce4/xfconf/xfce-perchannel-xml
 
+  # xsettings theme configuration
   cat << '\''EOF'\'' > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
@@ -46,11 +48,34 @@ su - krishna -c '
 </channel>
 EOF
 
+  # Disable xfwm4 compositing to avoid duplicate compositor warnings and crashes
   cat << '\''EOF'\'' > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
     <property name="use_compositing" type="bool" value="false"/>
+  </property>
+</channel>
+EOF
+
+  # Set a visible non-black desktop background color/style so desktop is immediately distinguishable
+  cat << '\''EOF'\'' > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xfdesktop.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfdesktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="color-style" type="int" value="1"/>
+          <property name="rgba1" type="array">
+            <value type="double" value="0.1176"/>
+            <value type="double" value="0.1608"/>
+            <value type="double" value="0.2314"/>
+            <value type="double" value="1.0"/>
+          </property>
+        </property>
+      </property>
+    </property>
   </property>
 </channel>
 EOF
@@ -65,13 +90,21 @@ DISPLAY=:1 su - krishna -c '
   export NO_AT_BRIDGE=1
   export GTK_MODULES=gail,atk-bridge
   eval $(dbus-launch --sh-syntax)
+  export DBUS_SESSION_BUS_ADDRESS
+  export DBUS_SESSION_BUS_PID
+
   startxfce4 &
 '
-sleep 4
+sleep 5
 echo "[Startup] -> XFCE session started (Window Manager xfwm4 & XFCE panel running)."
 
-echo "[Startup] [5/6] Starting x11vnc server on display :1 (listening on 127.0.0.1:5900)..."
-x11vnc -display :1 -nopw -listen 127.0.0.1 -forever -shared -bg
+echo "[Startup] [4.5/6] Verifying DISPLAY, XAUTHORITY, DBUS and Framebuffer rendering..."
+DISPLAY=:1 xauth list || true
+DISPLAY=:1 xdpyinfo || true
+DISPLAY=:1 xwd -root -silent -out /tmp/root_framebuffer.xwd && echo "[Startup] -> Framebuffer captured successfully ($(stat -c%s /tmp/root_framebuffer.xwd 2>/dev/null || echo 'unknown') bytes)." || echo "[Startup] -> Framebuffer capture pending/skipped."
+
+echo "[Startup] [5/6] Starting x11vnc server on display :1 (listening on 127.0.0.1:5900 with auth guess)..."
+x11vnc -display :1 -auth guess -nopw -listen 127.0.0.1 -forever -shared -bg
 sleep 2
 
 # Verify VNC port 5900 readiness
