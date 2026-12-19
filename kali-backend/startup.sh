@@ -1,8 +1,38 @@
 #!/bin/bash
 set -e
 
-echo "[Startup] [1/6] Starting PostgreSQL service..."
-service postgresql start || true
+echo "[Startup] [1/6] Inspecting PostgreSQL cluster status..."
+pg_lsclusters || true
+
+if pg_isready -h 127.0.0.1 -p 5432 &>/dev/null; then
+  echo "[Startup] -> PostgreSQL is already running and ready on port 5432."
+else
+  echo "[Startup] -> PostgreSQL not ready. Checking for stale cluster locks..."
+  if [ -f /var/lib/postgresql/*/main/postmaster.pid ] && ! pgrep -x postgres &>/dev/null; then
+    echo "[Startup] -> Removing stale PostgreSQL postmaster.pid (no active postgres process found)..."
+    rm -f /var/lib/postgresql/*/main/postmaster.pid || true
+  fi
+
+  service postgresql start || pg_ctlcluster 18 main start || pg_ctlcluster 17 main start || pg_ctlcluster 16 main start || true
+fi
+
+# Wait for PostgreSQL readiness with bounded timeout (15 seconds)
+PG_READY=false
+for i in {1..15}; do
+  if pg_isready -h 127.0.0.1 -p 5432 &>/dev/null; then
+    echo "[Startup] -> PostgreSQL is ready and listening on port 5432."
+    PG_READY=true
+    break
+  fi
+  sleep 1
+done
+
+if [ "$PG_READY" = false ]; then
+  echo "[Startup] ERROR: PostgreSQL failed to become ready within timeout."
+  pg_lsclusters || true
+  service postgresql status || true
+  exit 1
+fi
 
 echo "[Startup] [2/6] Starting system D-Bus daemon..."
 service dbus start || dbus-daemon --system --fork || true
