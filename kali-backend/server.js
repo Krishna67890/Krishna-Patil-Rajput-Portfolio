@@ -15,6 +15,7 @@ const {
   getEffectiveJavaHome,
   resolveJavaBin,
 } = require('./javaRunner');
+const { executeCode, getSupportedLanguages } = require('./codeRunner');
 
 // Lightweight zero-dependency .env loader for kali-backend/.env
 (function loadLocalEnv() {
@@ -59,10 +60,12 @@ const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || '0.0.0.0';
 const AUTH_USER = process.env.KALI_AUTH_USER || 'krishna';
 const AUTH_PASSWORD = process.env.KALI_AUTH_PASSWORD || 'kali';
-const SIGNING_SECRET =
-  process.env.KALI_SESSION_SIGNING_SECRET ||
-  process.env.KALI_WS_AUTH_TOKEN ||
-  crypto.randomBytes(32).toString('hex');
+const SIGNING_SECRET = process.env.KALI_SESSION_SIGNING_SECRET || process.env.KALI_WS_AUTH_TOKEN || '';
+if (!SIGNING_SECRET || SIGNING_SECRET.length < 32 || SIGNING_SECRET === 'change-this-secret-token' || SIGNING_SECRET.includes('kali-stable-portfolio')) {
+  console.error('FATAL ERROR: KALI_SESSION_SIGNING_SECRET or KALI_WS_AUTH_TOKEN environment variable is missing, too short (<32 chars), or insecure.');
+  console.error('Please configure a strong secure secret in your Render environment variables.');
+  process.exit(1);
+}
 const LEGACY_STATIC_TOKEN = process.env.KALI_WS_AUTH_TOKEN || '';
 
 const ALLOWED_ORIGINS = (
@@ -80,6 +83,20 @@ const AUDIT_LOG_PATH = path.join(__dirname, 'kali-gateway-audit.log');
 
 const revokedTokens = new Set();
 const wsTickets = new Map(); // ticket -> { username, shell, expiresAt }
+const sandboxTokenRateMap = new Map();
+
+function checkSandboxRateLimit(ip) {
+  const now = Date.now();
+  const entry = sandboxTokenRateMap.get(ip) || { count: 0, resetTime: now + 60 * 1000 };
+  if (now > entry.resetTime) {
+    entry.count = 1;
+    entry.resetTime = now + 60 * 1000;
+  } else {
+    entry.count += 1;
+  }
+  sandboxTokenRateMap.set(ip, entry);
+  return entry.count <= 30;
+}
 
 function auditLog(msg) {
   const line = `${new Date().toISOString()} ${msg}\n`;
@@ -97,11 +114,13 @@ function constantTimeEq(aStr = '', bStr = '') {
   return crypto.timingSafeEqual(a, b);
 }
 
-function signSessionToken(username) {
+function signSessionToken(username, scope = 'general') {
+  const ttl = scope === 'sandbox-java' ? 30 * 60 * 1000 : SESSION_TTL_MS;
   const payload = {
     u: username,
+    scope,
     iat: Date.now(),
-    exp: Date.now() + SESSION_TTL_MS,
+    exp: Date.now() + ttl,
     jti: crypto.randomBytes(12).toString('hex'),
   };
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -109,7 +128,7 @@ function signSessionToken(username) {
   return { token: `${body}.${sig}`, expiresAt: payload.exp };
 }
 
-function verifySessionToken(token = '') {
+function verifySessionToken(token = '', requiredScope = '') {
   if (!token) return null;
   if (revokedTokens.has(token)) return null;
 
@@ -126,7 +145,10 @@ function verifySessionToken(token = '') {
   try {
     const decoded = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (!decoded?.u || !decoded?.exp || Date.now() >= decoded.exp) return null;
-    return { username: decoded.u, exp: decoded.exp, via: 'hmac-session' };
+    if (requiredScope && decoded.scope && decoded.scope !== requiredScope && decoded.scope !== 'general') {
+      return null;
+    }
+    return { username: decoded.u, exp: decoded.exp, scope: decoded.scope, via: 'hmac-session' };
   } catch {
     return null;
   }
@@ -400,6 +422,41 @@ const server = http.createServer(async (req, res) => {
 
   const parsedUrl = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
 
+  if (parsedUrl.pathname === '/' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Kali Linux Portfolio Backend | Krishna Patil Rajput</title>
+        <style>
+          body { font-family: sans-serif; background: #0b0f19; color: #e2e8f0; padding: 40px; line-height: 1.6; }
+          .container { max-width: 800px; margin: 0 auto; background: #141e2c; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+          h1 { color: #38bdf8; margin-top: 0; }
+          a { color: #38bdf8; text-decoration: none; }
+          a:hover { text-decoration: underline; }
+          .status { display: inline-block; padding: 4px 12px; background: #22c55e; color: #fff; border-radius: 20px; font-weight: bold; font-size: 14px; }
+          .links { margin-top: 20px; }
+          .links li { margin: 8px 0; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <h1>Kali Linux Portfolio Backend Gateway</h1>
+          <p><span class="status">LIVE & OPERATIONAL</span></p>
+          <p>Authenticated PTY Terminal, Java 21 Runner, PostgreSQL Bridge, and XFCE noVNC Desktop Gateway.</p>
+          <ul class="links">
+            <li>🔗 <a href="/health">System Health & Desktop Status (/health)</a></li>
+            <li>🖥️ <a href="/novnc/vnc.html">noVNC Kali Linux Desktop (/novnc/vnc.html)</a></li>
+            <li>🌐 <a href="https://krishna-patil-rajput.vercel.app/kali">Vercel Portfolio Kali Frontend</a></li>
+          </ul>
+        </div>
+      </body>
+      </html>
+    `);
+    return;
+  }
+
   if (parsedUrl.pathname.startsWith('/novnc') || parsedUrl.pathname === '/vnc.html' || parsedUrl.pathname.startsWith('/app/') || parsedUrl.pathname.startsWith('/core/') || parsedUrl.pathname.startsWith('/include/')) {
     let relPath = parsedUrl.pathname;
     if (relPath.startsWith('/novnc')) {
@@ -491,6 +548,27 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (parsedUrl.pathname === '/api/auth/sandbox-token' && req.method === 'POST') {
+    const clientIp = req.socket.remoteAddress || 'unknown';
+    if (!checkSandboxRateLimit(clientIp)) {
+      auditLog(`SANDBOX_TOKEN_RATE_LIMIT ip=${clientIp}`);
+      return sendJson(res, 429, { ok: false, error: 'Rate limit exceeded for sandbox token issuance.' });
+    }
+    const origin = req.headers.origin || '';
+    if (origin && !isOriginAllowed(origin)) {
+      auditLog(`SANDBOX_TOKEN_REJECTED origin=${origin} ip=${clientIp}`);
+      return sendJson(res, 403, { ok: false, error: 'Forbidden origin for sandbox token.' });
+    }
+    const issued = signSessionToken('krishna', 'sandbox-java');
+    auditLog(`SANDBOX_TOKEN_ISSUED ip=${clientIp}`);
+    return sendJson(res, 200, {
+      ok: true,
+      username: 'krishna',
+      token: issued.token,
+      expiresAt: issued.expiresAt,
+    });
+  }
+
   // 1. Obtain short-lived HMAC session token
   if (parsedUrl.pathname === '/api/auth/session' && req.method === 'POST') {
     try {
@@ -570,19 +648,35 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    if (session.scope === 'sandbox-java') {
+      const allowedSandboxPaths = ['/api/java/run', '/api/java/version', '/api/code/run', '/api/code/languages'];
+      if (!allowedSandboxPaths.includes(parsedUrl.pathname)) {
+        auditLog(`SCOPE_VIOLATION path=${parsedUrl.pathname} scope=sandbox-java ip=${req.socket.remoteAddress}`);
+        return sendJson(res, 403, {
+          ok: false,
+          error: 'Forbidden: Sandbox execution tokens are restricted to compilation and execution endpoints.',
+        });
+      }
+    }
+
     if (parsedUrl.pathname === '/api/java/version' && req.method === 'GET') {
       const info = await getJavaVersionInfo();
       return sendJson(res, info.ok ? 200 : 500, info);
     }
 
-    if (parsedUrl.pathname === '/api/java/run' && req.method === 'POST') {
+    if (parsedUrl.pathname === '/api/code/languages' && req.method === 'GET') {
+      const langs = await getSupportedLanguages();
+      return sendJson(res, 200, { ok: true, languages: langs });
+    }
+
+    if ((parsedUrl.pathname === '/api/java/run' || parsedUrl.pathname === '/api/code/run') && req.method === 'POST') {
       try {
         const body = await readJsonBody(req);
-        const result = await compileAndRunJava(body);
-        auditLog(`JAVA_RUN user=${session.username} file=${body.filename || 'Main.java'} compiled=${result.compiled} exit=${result.exitCode}`);
+        const result = await executeCode(body);
+        auditLog(`CODE_RUN user=${session.username} lang=${body.language || 'java'} compiled=${result.compiled} exit=${result.exitCode}`);
         return sendJson(res, 200, result);
       } catch (err) {
-        auditLog(`JAVA_ERR msg=${err.message}`);
+        auditLog(`CODE_ERR msg=${err.message}`);
         return sendJson(res, 400, { ok: false, compiled: false, exitCode: 1, stdout: '', stderr: err.message });
       }
     }
@@ -657,43 +751,74 @@ server.on('upgrade', (req, socket, head) => {
 
   const parsed = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
   if (parsed.pathname === '/websockify' || parsed.pathname.startsWith('/websockify')) {
-    auditLog(`WS_PROXY_ATTEMPT path=${req.url} ip=${req.socket.remoteAddress}`);
+    auditLog(`WS_UPGRADE_REQUEST path=${req.url} ip=${req.socket.remoteAddress}`);
     const targetWsUrl = 'ws://127.0.0.1:6080' + req.url;
+    auditLog(`WS_UPSTREAM_CONNECTING target=${targetWsUrl}`);
     const backendWs = new WebSocket.WebSocket(targetWsUrl);
 
+    let firstClientFrameReceived = false;
+    let firstUpstreamFrameReceived = false;
+    const clientMessageQueue = [];
+
     backendWs.on('open', () => {
-      auditLog(`WS_PROXY_CONNECTED target=${targetWsUrl}`);
+      auditLog(`WS_UPSTREAM_CONNECTED target=${targetWsUrl}`);
       const wssUpgrade = new WebSocket.Server({ noServer: true });
       wssUpgrade.handleUpgrade(req, socket, head, (clientWs) => {
+        auditLog(`WS_CLIENT_CONNECTED ip=${req.socket.remoteAddress}`);
+
+        while (clientMessageQueue.length > 0) {
+          const item = clientMessageQueue.shift();
+          if (backendWs.readyState === WebSocket.WebSocket.OPEN) {
+            backendWs.send(item.data, { binary: item.isBinary });
+          }
+        }
+
         clientWs.on('message', (data, isBinary) => {
+          if (!firstClientFrameReceived) {
+            firstClientFrameReceived = true;
+            auditLog(`WS_FIRST_CLIENT_FRAME size=${data.length} binary=${isBinary}`);
+          }
           if (backendWs.readyState === WebSocket.WebSocket.OPEN) {
             backendWs.send(data, { binary: isBinary });
+          } else {
+            clientMessageQueue.push({ data, isBinary });
           }
         });
+
         backendWs.on('message', (data, isBinary) => {
+          if (!firstUpstreamFrameReceived) {
+            firstUpstreamFrameReceived = true;
+            auditLog(`WS_FIRST_UPSTREAM_FRAME size=${data.length} binary=${isBinary}`);
+          }
           if (clientWs.readyState === WebSocket.WebSocket.OPEN) {
             clientWs.send(data, { binary: isBinary });
           }
         });
-        clientWs.on('close', (code, reason) => {
-          try { backendWs.close(code, reason); } catch {}
-        });
-        backendWs.on('close', (code, reason) => {
-          try { clientWs.close(code, reason); } catch {}
-        });
+
         clientWs.on('error', (err) => {
-          auditLog(`WS_CLIENT_ERR msg=${err.message}`);
+          auditLog(`WS_CLIENT_ERROR msg=${err.message}`);
           try { backendWs.close(); } catch {}
         });
+
+        clientWs.on('close', (code, reason) => {
+          auditLog(`WS_CLIENT_CLOSE code=${code} reason=${reason}`);
+          try { backendWs.close(code, reason); } catch {}
+        });
+
         backendWs.on('error', (err) => {
-          auditLog(`WS_BACKEND_ERR target=${targetWsUrl} msg=${err.message}`);
+          auditLog(`WS_UPSTREAM_ERROR target=${targetWsUrl} msg=${err.message}`);
           try { clientWs.close(); } catch {}
+        });
+
+        backendWs.on('close', (code, reason) => {
+          auditLog(`WS_UPSTREAM_CLOSE code=${code} reason=${reason}`);
+          try { clientWs.close(code, reason); } catch {}
         });
       });
     });
 
     backendWs.on('error', (err) => {
-      auditLog(`WS_PROXY_FAIL target=${targetWsUrl} msg=${err.message}`);
+      auditLog(`WS_UPSTREAM_ERROR target=${targetWsUrl} msg=${err.message}`);
       try {
         socket.write('HTTP/1.1 502 Bad Gateway\r\n\r\n');
         socket.destroy();

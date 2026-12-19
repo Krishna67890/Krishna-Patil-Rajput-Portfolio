@@ -5,6 +5,10 @@
   background: #0c0e12;
   color: #e2e8f0;
   font-family: 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', 'Consolas', monospace;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
 }
 
 .qterm-menubar {

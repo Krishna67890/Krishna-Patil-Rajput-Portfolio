@@ -2,7 +2,7 @@ FROM kalilinux/kali-rolling
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install XFCE, Firefox ESR, noVNC, robust icon themes, gdk-pixbuf loaders, D-Bus, pm-utils, X11 utilities, and OpenJDK 21
+# Install XFCE, Firefox ESR, noVNC, multi-language runtimes (Java 21, Python 3, Node, C, C++, Go, Rust, PHP, Ruby), D-Bus, pm-utils, X11 utilities
 RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     passwd \
@@ -27,6 +27,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     npm \
     gcc \
     g++ \
+    golang-go \
+    rustc \
+    php-cli \
+    ruby \
     postgresql \
     postgresql-contrib \
     sqlite3 \
@@ -51,6 +55,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     x11-utils \
     xauth \
     && rm -rf /var/lib/apt/lists/*
+
+# Install global tsx for TypeScript execution
+RUN npm install -g tsx typescript
 
 # Generate GDK Pixbuf loader cache for SVG and image support
 RUN if [ -x /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders ]; then \
@@ -79,7 +86,7 @@ RUN service postgresql start && \
 
 # Set up PTY, Java 21, and DB gateway server
 WORKDIR /opt/kali-pty
-COPY package.json server.js javaRunner.js startup.sh ./
+COPY package.json server.js javaRunner.js codeRunner.js startup.sh ./
 RUN npm install --omit=dev
 RUN chmod +x startup.sh
 

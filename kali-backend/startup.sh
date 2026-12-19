@@ -37,8 +37,12 @@ chmod 600 /home/krishna/.Xauthority
 
 echo "[Startup] -> Xvfb started on DISPLAY=:1 with XAUTHORITY."
 
-# Configure krishna user environment and XFCE xfconf settings
-su - krishna -c '
+# Configure krishna user environment and XFCE xfconf settings (using su krishna without - to preserve env)
+export DISPLAY=:1
+export XAUTHORITY=/home/krishna/.Xauthority
+export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
+
+su krishna -c '
   export DISPLAY=:1
   export XAUTHORITY=/home/krishna/.Xauthority
   export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
@@ -96,7 +100,7 @@ EOF
 '
 
 echo "[Startup] [4/6] Starting XFCE desktop session (xfwm4, xfce4-panel, xfdesktop) on display :1..."
-DISPLAY=:1 XAUTHORITY=/home/krishna/.Xauthority su - krishna -c '
+su krishna -c '
   export DISPLAY=:1
   export XAUTHORITY=/home/krishna/.Xauthority
   export XDG_RUNTIME_DIR=/tmp/xdg-runtime-krishna
